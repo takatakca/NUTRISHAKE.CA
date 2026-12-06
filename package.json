@@ -1,0 +1,14 @@
+{
+  "name": "nutrishake-ca",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site officiel Nutrition Shake (nutrishake.ca) — site statique, catalogue maître v3.",
+  "type": "module",
+  "scripts": {
+    "catalogue": "node scripts/build-catalogue.mjs",
+    "build": "node scripts/build-site.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {}
+}

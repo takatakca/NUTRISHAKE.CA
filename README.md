@@ -11,7 +11,19 @@
 | Heures | 11:00 – 23:00, tous les jours |
 | NDG | 6280 av. Somerled, Montréal QC H3X 2B6 |
 | Saint-Léonard | 5839 rue Jean-Talon E, Montréal QC H1S 1M4 |
-| Hochelaga | 3583 rue Sainte-Catherine E, Montréal QC H1W 3E4 |
+| Hochelaga | 3583 rue Sainte-Catherine E, Montréal QC H1W 2E6 |
 | Nom public | Groupe TAKATAK |
 
 > Information légale : Quadro Holdings Ltée, NEQ 1176760537.
+
+## Développement
+
+Site statique (Node ≥ 20, aucune dépendance). PostgreSQL sur Coolify seulement pour la commande future (`db/schema.sql`).
+
+```
+node scripts/build-catalogue.mjs "<Catalogue produits maître v3.md>"   # regénère data/catalogue.json
+npm run build   # → dist/
+npm test
+```
+
+État, blocages et questions : [docs/BLOCAGES.md](docs/BLOCAGES.md) · [docs/NOTES-2026-12-05.md](docs/NOTES-2026-12-05.md).
