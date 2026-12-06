@@ -1,0 +1,127 @@
+// Génère le site statique dans dist/ à partir de data/*.json. Aucune dépendance.
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, cpSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const dist = join(root, 'dist');
+const J = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
+const company = J('data/company.json');
+const catalogue = J('data/catalogue.json');
+const orderLinks = J('data/order-links.json');
+
+// Pages où le snippet « appel en cours » est obligatoire (aucune pour l'instant : site sans connexion/paiement).
+const SENSITIVE_PAGES = new Set(['connexion', 'paiement', 'confirmation-commande']);
+const snippetPath = join(root, 'snippets', 'appel-en-cours.html');
+const fraudSnippet = existsSync(snippetPath) ? readFileSync(snippetPath, 'utf8') : '';
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fmt = (n) => n.toFixed(2).replace('.', ',') + ' $';
+const addr = (l) => `${l.street}, ${l.city} ${l.region} ${l.postal}`;
+const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const css = `:root{--y:#ffd21f;--k:#141414;--g:#2f7d32;--bg:#fffdf5}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;color:var(--k);background:var(--bg)}
+a{color:var(--g)}header,footer{background:var(--k);color:#fff;padding:1rem}header a,footer a{color:var(--y);text-decoration:none;margin-right:1rem}
+.brand{font-weight:800;font-size:1.3rem;color:#fff}main{max-width:62rem;margin:auto;padding:1rem}.hero{background:var(--y);padding:2rem 1rem;border-radius:.75rem}
+.hero h1{margin:0 0 .5rem;font-size:2rem}.btn{display:inline-block;background:var(--k);color:#fff;padding:.7rem 1.1rem;border-radius:.5rem;text-decoration:none;font-weight:700;margin:.25rem .5rem .25rem 0}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))}.card{background:#fff;border:1px solid #e6dfb8;border-radius:.6rem;padding:1rem}
+.card h3{margin:.1rem 0 .4rem;font-size:1.05rem}.price{font-weight:700}.muted{color:#555;font-size:.9rem}.fmt{margin:.3rem 0 0;padding-left:1.1rem;font-size:.9rem}
+nav.cats{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}nav.cats a{border:1px solid var(--k);border-radius:99px;padding:.25rem .7rem;text-decoration:none;color:var(--k);font-size:.9rem}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}`;
+
+const nav = [['/', 'Accueil'], ['/menu/', 'Menu'], ['/emplacements/', 'Emplacements'], ['/contact/', 'Contact']];
+
+function layout({ path, title, desc, body, extraHead = '', page = '' }) {
+  const fraud = SENSITIVE_PAGES.has(page) ? fraudSnippet : '';
+  return `<!doctype html>
+<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="https://${company.domain}${path}"><meta name="robots" content="index,follow">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">
+<style>${css}</style>${extraHead}</head><body>
+<a href="#contenu" style="position:absolute;left:-999px">Aller au contenu</a>
+<header><a class="brand" href="/">${esc(company.brand)}</a>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</header>
+${fraud}<main id="contenu">${body}</main>
+<footer><p>${esc(company.brand)} · ${esc(company.public_name)} · <a href="tel:${company.phone_tel}">${esc(company.phone)}</a> · <a href="mailto:${company.email}">${esc(company.email)}</a></p>
+<p>${esc(company.hours.label)} · <a href="/mentions-legales/">Mentions légales</a></p></footer></body></html>`;
+}
+
+const jsonLd = () => `<script type="application/ld+json">${JSON.stringify(company.locations.map((l) => ({
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: company.brand, url: `https://${company.domain}/`,
+  telephone: company.phone, email: company.email, foundingDate: String(company.founded),
+  parentOrganization: { '@type': 'Organization', name: company.public_name },
+  openingHours: company.hours.schema,
+  address: { '@type': 'PostalAddress', streetAddress: l.street, addressLocality: l.city, addressRegion: l.region, postalCode: l.postal, addressCountry: 'CA' },
+})))}</script>`;
+
+function orderBlock(l) {
+  const links = orderLinks[l.id] ?? {};
+  const b = [];
+  if (links.doordash) b.push(`<a class="btn" href="${esc(links.doordash)}" rel="noopener">DoorDash</a>`);
+  if (links.uber) b.push(`<a class="btn" href="${esc(links.uber)}" rel="noopener">Uber Eats</a>`);
+  b.push(`<a class="btn" href="tel:${company.phone_tel}">Appeler ${esc(company.phone)}</a>`);
+  return b.join('');
+}
+
+const pages = {};
+
+pages['/'] = layout({
+  path: '/', page: 'accueil',
+  title: `${company.brand} — Restaurant santé à Montréal | ${company.public_name}`,
+  desc: `${company.brand} : 3 emplacements à Montréal (NDG, Saint-Léonard, Hochelaga). Ouvert ${company.hours.label}.`,
+  extraHead: jsonLd(),
+  body: `<section class="hero"><h1>${esc(company.brand)}</h1><p>${esc(company.public_name)} · ${company.locations.length} emplacements à Montréal · ${esc(company.hours.label)}</p>
+<a class="btn" href="/menu/">Voir le menu</a><a class="btn" href="tel:${company.phone_tel}">${esc(company.phone)}</a></section>
+<h2>Nos emplacements</h2><div class="grid">${company.locations.map((l) => `<div class="card"><h3>${esc(l.name)}</h3><p>${esc(addr(l))}</p><p class="muted">${esc(company.hours.label)}</p>${orderBlock(l)}</div>`).join('')}</div>`,
+});
+
+const cats = [...new Set(catalogue.items.map((i) => i.category))];
+const itemCard = (i) => `<article class="card" id="${esc(i.id)}"><h3>${esc(i.name)}</h3><p>${esc(i.description)}</p>
+<p class="price">${i.formats.length ? 'Prix de base : ' : ''}Ramassage ${fmt(i.price_pickup)} · Livraison ${fmt(i.price_delivery)}</p>
+${i.formats.length ? `<ul class="fmt">${i.formats.map((f) => `<li>${esc(f.label)} : ${f.pickup != null ? fmt(f.pickup) : '—'} ramassage · ${f.delivery != null ? fmt(f.delivery) : '—'} livraison</li>`).join('')}</ul>` : ''}</article>`;
+
+pages['/menu/'] = layout({
+  path: '/menu/', page: 'menu',
+  title: `Menu — ${company.brand} | ${company.public_name}`,
+  desc: `Menu complet de ${company.brand} : ${catalogue.count} produits. Prix en succursale (ramassage) et prix livraison.`,
+  body: `<h1>Menu</h1><p class="muted">Prix en succursale : ramassage seulement. Prix livraison : plateforme de livraison.</p>
+<nav class="cats" aria-label="Catégories">${cats.map((c) => `<a href="#${slug(c)}">${esc(c)}</a>`).join('')}</nav>
+${cats.map((c) => `<section id="${slug(c)}"><h2>${esc(c)}</h2><div class="grid">${catalogue.items.filter((i) => i.category === c).map(itemCard).join('')}</div></section>`).join('')}`,
+});
+
+pages['/emplacements/'] = layout({
+  path: '/emplacements/', page: 'emplacements',
+  title: `Emplacements — ${company.brand}`, desc: `Adresses et heures des restaurants ${company.brand} à Montréal.`,
+  extraHead: jsonLd(),
+  body: `<h1>Emplacements</h1><div class="grid">${company.locations.map((l) => `<div class="card"><h2>${esc(l.name)}</h2><address>${esc(addr(l))}</address><p>${esc(company.hours.label)}</p><p><a href="tel:${company.phone_tel}">${esc(company.phone)}</a></p>${orderBlock(l)}</div>`).join('')}</div>`,
+});
+
+pages['/contact/'] = layout({
+  path: '/contact/', page: 'contact',
+  title: `Contact — ${company.brand}`, desc: `Joindre ${company.brand} par téléphone ou courriel.`,
+  body: `<h1>Contact</h1><p>Téléphone (tous les restaurants) : <a href="tel:${company.phone_tel}">${esc(company.phone)}</a></p>
+<p>Courriel : <a href="mailto:${company.email}">${esc(company.email)}</a></p><p>${esc(company.hours.label)}</p>`,
+});
+
+pages['/mentions-legales/'] = layout({
+  path: '/mentions-legales/', page: 'mentions-legales',
+  title: `Mentions légales — ${company.brand}`, desc: `Informations légales de ${company.brand}.`,
+  body: `<h1>Mentions légales</h1><p>${esc(company.brand)} est exploité sous le nom public ${esc(company.public_name)}.</p>
+<p>Entité légale : ${esc(company.legal.entity)} (NEQ ${esc(company.legal.neq)}).</p><p>Courriel : <a href="mailto:${company.email}">${esc(company.email)}</a> · Téléphone : ${esc(company.phone)}</p>`,
+});
+
+pages['/404.html'] = layout({
+  path: '/404.html', page: '404', title: `Page introuvable — ${company.brand}`, desc: 'Page introuvable.',
+  body: `<h1>Page introuvable</h1><p><a href="/">Retour à l'accueil</a> · <a href="/menu/">Menu</a></p>`,
+});
+
+rmSync(dist, { recursive: true, force: true });
+for (const [p, html] of Object.entries(pages)) {
+  const file = p.endsWith('.html') ? join(dist, p) : join(dist, p, 'index.html');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+}
+writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: https://${company.domain}/sitemap.xml\n`);
+writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.keys(pages).filter((p) => !p.endsWith('.html')).map((p) => `<url><loc>https://${company.domain}${p}</loc></url>`).join('')}</urlset>\n`);
+if (!fraudSnippet) console.warn('AVERTISSEMENT: snippets/appel-en-cours.html absent — snippet « appel en cours » non injecté (voir docs/BLOCAGES.md).');
+console.log(`OK — ${Object.keys(pages).length} pages, ${catalogue.count} produits → dist/`);
