@@ -1,27 +1,36 @@
 # Blocages et décisions en attente — Nutrition Shake (nutrishake.ca)
 
-Mis à jour : 2026-12-05 — signé Taktak.
+Mis à jour : 2026-12-06 — signé Taktak.
+
+Le site est maintenant une **copie conforme du code de pppmtl.com** (TanStack Start, Clover, PostgreSQL), avec le nom, le logo-marque, les textes, le menu et les données de Nutrition Shake seulement. Ce qui est vérifié est en bas (« Vérifié »). Ce qui reste dépend d'un geste de Matt ou d'un tiers.
 
 ## 🔴 Geste de Matt requis
 
 | Code | Sujet | Ce qu'il faut |
 |---|---|---|
-| NS-01 | Heures : conflit de sources | COMPANY-INFORMATION v3 (fichier maître) : 11:00–23:00 pour Nutrition Shake NDG. Les fiches d'annuaire du Drive indiquent NDG 16:00–03:00 et Saint-Léonard 10:00–23:00. Le site suit le fichier maître. **Confirmer.** |
-| NS-02 | Hochelaga 3583 rue Sainte-Catherine E | Le fichier « Blocages » du Drive dit « déménagement 3583 → 5839 partout ; 3583 en PAUSE », mais COMPANY-INFORMATION v3 liste encore Hochelaga. Le site affiche les 3 emplacements du fichier maître. **Garder ou retirer Hochelaga du site ?** |
-| NS-03 | Code postal Hochelaga | README disait H1W 3E4 ; fichier maître et fiche annuaire disent H1W 2E6. README corrigé vers le fichier maître. **Confirmer H1W 2E6.** |
-| NS-04 | Périmètre du menu | La règle dit « catalogue maître v3 seulement » : le site publie les 198 fiches (pizzas, poutines, tacos, salades, etc.), comme le flux Google Merchant déjà produit. Aucun frappé/shake propre à la marque n'y figure. **Confirmer que le site Nutrition Shake montre tout le catalogue ou un sous-ensemble.** |
-| NS-05 | Frappés « Attack », rafraîchissements, limonade, chocolat froid | Ils existent seulement dans la feuille Drive « Clover — articles à ajouter » (2026-12-05), prix lus sur l'ANCIEN menu en ligne O'Œuf, hors catalogue v3, deux lignes marquées « VÉRIFIER » (mûre petit = grand = 3,99 $). **Non publiés** sur le site : ajout seulement sur ordre de Matt avec prix confirmés. |
+| NS-01 | Heures | Appliqué : 11 h–23 h, tous les jours, NDG et Saint-Léonard (directive de Matt ; 16 h–3 h = PPP NDG seulement). Les fiches d'annuaire du Drive disent encore NDG 16:00–03:00 / SL 10:00–23:00. **Confirmer que ces fiches sont à corriger.** |
+| NS-02 | Hochelaga | Retiré du site (directive : seulement NDG 6280 Somerled et Saint-Léonard 5839 Jean-Talon E). Le slug Uber Eats de Saint-Léonard contient encore « hochelaga » : c'est le vrai lien du marché, non modifiable de notre côté. |
+| NS-03 | Ramassage ×1,15 vs « succursale = affiche » | La règle de Matt dit ramassage ×1,15 ; le fichier « Blocages » du Drive dit succursale = prix affiché (×1,15 seulement pour le ramassage Uber). Le site affiche le prix Clover (= affiche v3, vérifié) en cueillette directe et le ×1,20 existe seulement côté plateformes. **Trancher.** |
+| NS-04 | Périmètre du menu | Appliqué : le site ne montre que les 10 plats de la marque (5 salades, Trio #18, sous-marin végétarienne, tacos haricots noirs, eau, Diet Pepsi), tous avec photo Clover réelle. Les 198 fiches du catalogue v3 incluent des plats PPP (pizza, poulet frit…). **Confirmer le sous-ensemble.** |
+| NS-05 | Frappés, rafraîchissements, limonade | Non publiés : prix lus sur l'ancien menu O'Œuf, hors catalogue v3. Ajout seulement sur ordre de Matt avec prix confirmés. |
+| NS-06 | Comptes sociaux, fiche Google NDG, avis | Aucun compte vérifié pour la marque : tout est à `null` et masqué (jamais ceux de PPP). Seule la fiche Google de Saint-Léonard (CID) est connue. **Fournir les URL réelles.** |
+| NS-07 | Pages franchise / carrières | Copiées de PPP (structure). Le texte ne fait plus mention de pizza/poulet mais l'offre franchise de Nutrition Shake n'est pas documentée. **Confirmer ou retirer ces deux pages.** |
+| NS-08 | Mentions légales (privacy / data-deletion) | Noms remplacés (nutrishake.ca, Nutrition Shake) ; l'exploitant reste Quadro Holdings Ltée comme dans la copie. **Faire valider le texte juridique.** |
 
 ## 🟡 En attente d'un tiers / d'un dossier
 
 | Code | Sujet | État |
 |---|---|---|
-| NS-10 | Déploiement | Coolify bloqué tant que le serveur n'est pas rétabli (Contabo, ticket 16240531435). Rien n'est déployé. |
-| NS-11 | Snippet fraude « appel en cours » | Paquet 18/18 détenu par Taktak ; fichier nutrishake.ca introuvable dans le Drive. Dépôt prévu : `snippets/appel-en-cours.html` (injecté automatiquement sur connexion / paiement / confirmation de commande). Le site actuel n'a aucune de ces pages. |
-| NS-12 | Photos officielles | Exports Canva finis (bannière jaune + titre) non disponibles dans cette session (aucune image copiée ni inventée). Le site fonctionne sans images. |
-| NS-13 | Liens de commande DoorDash / Uber | Registre des liens vérifiés non lu : `data/order-links.json` est à `null`, les boutons restent masqués. Seul le téléphone +1 450-999-4999 est proposé. |
-| NS-14 | Prix de base des fiches à formats | Ex. Pizza Napolitaine : base 10,00 $ + formats 10"/12"/14". Lu tel quel du catalogue ; à confirmer que la base représente bien un format réel (Bambino ?). |
-| NS-15 | Commande en ligne propre au site | Non construite (pas de déploiement, pas de test possible en LIVE, aucun paiement). Schéma PostgreSQL prêt dans `db/schema.sql`. |
+| NS-10 | Déploiement | Coolify bloqué tant que le serveur n'est pas rétabli (Contabo, ticket 16240531435). Rien n'est déployé : le « LIVE » n'est donc pas atteint. Build de production `NITRO_PRESET=node-server` vérifié localement. |
+| NS-11 | Snippet fraude « appel en cours » | Paquet 18/18 détenu par Taktak ; fichier nutrishake.ca introuvable dans le Drive. À injecter sur connexion / paiement / confirmation (pages existent maintenant dans le clone). |
+| NS-12 | Photos officielles | Photos de plats Clover réelles utilisées partout. Aucune photo de devanture ni d'équipe de la marque : celles de PPP ont été retirées. Exports Canva non accessibles. |
+| NS-13 | Liens de commande | Uber Eats et DoorDash NDG, Uber Eats Saint-Léonard : repris de la fiche de marque du dépôt ; DoorDash Saint-Léonard marqué non actif. Non retestés en direct. |
+| NS-14 | Variables d'environnement | Clover, base PostgreSQL (Coolify), secrets : à fournir au déploiement. `.env.example` renommé ; les noms de variables `PPP_*` sont ceux du code et restent. |
+| NS-15 | Application mobile | `public/.well-known/assetlinks.json` garde le package `com.pppmtl.montrealhub` (application partagée). |
+| NS-16 | Valeurs nutritives | Concurrent Booster Juice : calories/protéines par produit. Aucune donnée nutritive pour nos plats : à fournir par la cuisine avant tout affichage (rien d'inventé). |
 
-## 🟢 Fait
-Dépôt lu, catalogue v3 converti (198 fiches, 19 catégories, vérifié), site statique de 6 pages, tests (5/5), notes.
+## 🟢 Vérifié (2026-12-06)
+
+- `bun run typecheck` 0 erreur ; `bun run lint` 0 erreur ; `bun run test` 282 réussis, 14 ignorés ; `bun run build` OK.
+- Serveur de production lancé localement : accueil, menu, /offers, /rewards, /order, /contact, /about, /locations(/ndg, /saint-leonard), /support, /careers, /franchise, /gift-cards, /around-the-web, /llms.txt, /sitemap.xml répondent 200 ; aucun « PPP », pizza, poutine, boisson, O'Crêpe, 6284 dans le texte visible ; téléphone (450) 999-4999 partout.
+- Tests ajoutés : adresses, heures 11 h–23 h, téléphone, « breuvage » jamais « boisson », aucune trace d'une autre marque.

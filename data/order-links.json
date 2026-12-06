@@ -1,6 +1,0 @@
-{
-  "_note": "Liens de commande par emplacement. JAMAIS inventés : null tant que le registre des liens n'a pas de lien vérifié pour ce couple marque x adresse. Le site masque le bouton quand la valeur est null.",
-  "ndg": { "doordash": null, "uber": null },
-  "saint-leonard": { "doordash": null, "uber": null },
-  "hochelaga": { "doordash": null, "uber": null }
-}
