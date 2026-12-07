@@ -27,7 +27,7 @@ a{color:var(--g)}header,footer{background:var(--k);color:#fff;padding:1rem}heade
 .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))}.card{background:#fff;border:1px solid #e6dfb8;border-radius:.6rem;padding:1rem}
 .card h3{margin:.1rem 0 .4rem;font-size:1.05rem}.price{font-weight:700}.muted{color:#555;font-size:.9rem}.fmt{margin:.3rem 0 0;padding-left:1.1rem;font-size:.9rem}
 nav.cats{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}nav.cats a{border:1px solid var(--k);border-radius:99px;padding:.25rem .7rem;text-decoration:none;color:var(--k);font-size:.9rem}
-:focus-visible{outline:3px solid var(--g);outline-offset:2px}`;
+body{padding-bottom:5rem}#site-help{position:fixed;bottom:max(1rem,env(safe-area-inset-bottom));right:1rem;background:#141414;color:white;border:2px solid #ffd21f;border-radius:2rem;padding:.65rem 1rem;z-index:10} @media(max-width:600px){#site-help{position:sticky;display:inline-block;bottom:0}footer{padding-bottom:1rem}} :focus-visible{outline:3px solid var(--g);outline-offset:2px}`;
 
 const nav = [['/', 'Accueil'], ['/menu/', 'Menu'], ['/emplacements/', 'Emplacements'], ['/contact/', 'Contact']];
 
