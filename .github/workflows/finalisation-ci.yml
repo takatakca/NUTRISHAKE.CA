@@ -16,7 +16,7 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: node --check server/index.mjs && node --check server/customer-service.mjs && node --check server/customer-routes.mjs
-      - run: node --check dist/site-controls.js && node --check dist/signup.js && node --check dist/privacy.js && node --check dist/menu-search.js
+      - run: node --check dist/site-controls.js && node --check dist/signup.js && node --check dist/privacy.js && node --check dist/menu-search.js && node --check dist/product-options.js
       - name: Start actual HTTP server and smoke test (isolated CI, no LIVE credentials)
         env:
           DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
@@ -116,6 +116,21 @@ jobs:
               await page.locator('#menu-favorites-only').uncheck();
               assert.equal(await page.locator('main article.card:visible').count(),198);
               console.log('Favorites persistence and filtering passed',viewport);
+              const formats=page.locator('.product-options').filter({has:page.locator('option[data-pickup][data-delivery]')});
+              assert.ok(await formats.count()>0,'No priced formats available');
+              const detail=formats.first();
+              await detail.locator('summary').click();
+              const selector=detail.locator('select');
+              await selector.selectOption({index:1});
+              const selected=await selector.locator('option:checked').evaluate(o=>({pickup:o.dataset.pickup,delivery:o.dataset.delivery}));
+              assert.equal(await detail.locator('.format-preview').textContent(),'Recogida '+selected.pickup+' · Entrega '+selected.delivery);
+              await page.locator('#site-language').selectOption('fr');
+              assert.equal(await detail.locator('.format-preview').textContent(),'Ramassage '+selected.pickup+' · Livraison '+selected.delivery);
+              await page.locator('#site-language').selectOption('en');
+              assert.equal(await detail.locator('.format-preview').textContent(),'Pickup '+selected.pickup+' · Delivery '+selected.delivery);
+              await selector.selectOption('');
+              assert.equal(await detail.locator('.format-preview').textContent(),'');
+              console.log('Product format selection passed',viewport);
               await context.close();
             }
           } finally {await browser.close();}
