@@ -47,3 +47,22 @@ CREATE TABLE IF NOT EXISTS customer_sessions (
  customer_id bigint NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
  expires_at timestamptz NOT NULL
 );
+
+-- Saved order templates: customer-owned, never executable orders or price guarantees.
+CREATE TABLE IF NOT EXISTS customer_order_favorites (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ customer_id bigint NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+ label text NOT NULL CHECK (char_length(label) BETWEEN 1 AND 80),
+ location_id text NOT NULL REFERENCES locations(id),
+ channel text NOT NULL CHECK (channel IN ('pickup','delivery')),
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS customer_order_favorite_items (
+ favorite_id bigint NOT NULL REFERENCES customer_order_favorites(id) ON DELETE CASCADE,
+ line_no integer NOT NULL CHECK (line_no > 0),
+ item_id text NOT NULL,
+ format text,
+ quantity integer NOT NULL CHECK (quantity BETWEEN 1 AND 99),
+ PRIMARY KEY (favorite_id,line_no)
+);
+CREATE INDEX IF NOT EXISTS customer_order_favorites_owner_idx ON customer_order_favorites(customer_id);
