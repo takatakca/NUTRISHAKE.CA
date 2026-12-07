@@ -103,6 +103,19 @@ jobs:
               await page.locator('#menu-search').fill('');
               assert.equal(await page.locator('main article.card:visible').count(),198);
               assert.equal(await page.locator('#menu-search-label').textContent(),'Buscar productos');
+              const favorite=page.locator('main article.card').first().locator('.favorite-toggle');
+              await favorite.click();
+              assert.equal(await favorite.getAttribute('aria-pressed'),'true');
+              await page.locator('#menu-favorites-only').check();
+              assert.equal(await page.locator('main article.card:visible').count(),1);
+              await page.reload();
+              assert.equal(await favorite.getAttribute('aria-pressed'),'true');
+              await page.locator('#menu-favorites-only').check();
+              await favorite.click();
+              assert.equal(await page.locator('main article.card:visible').count(),0);
+              await page.locator('#menu-favorites-only').uncheck();
+              assert.equal(await page.locator('main article.card:visible').count(),198);
+              console.log('Favorites persistence and filtering passed',viewport);
               await context.close();
             }
           } finally {await browser.close();}
