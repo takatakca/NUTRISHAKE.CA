@@ -16,7 +16,7 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: node --check server/index.mjs && node --check server/customer-service.mjs && node --check server/customer-routes.mjs
-      - run: node --check dist/site-controls.js && node --check dist/signup.js && node --check dist/privacy.js
+      - run: node --check dist/site-controls.js && node --check dist/signup.js && node --check dist/privacy.js && node --check dist/menu-search.js
       - name: Start actual HTTP server and smoke test (isolated CI, no LIVE credentials)
         env:
           DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
@@ -97,6 +97,12 @@ jobs:
                   assert.ok(visible>0,path+' help never visible');
                 }
               }
+              await page.goto('http://127.0.0.1:3100/menu/');
+              await page.locator('#menu-search').fill('zzzz-no-product-zzzz');
+              assert.equal(await page.locator('main article.card:visible').count(),0);
+              await page.locator('#menu-search').fill('');
+              assert.equal(await page.locator('main article.card:visible').count(),198);
+              assert.equal(await page.locator('#menu-search-label').textContent(),'Buscar productos');
               await context.close();
             }
           } finally {await browser.close();}
