@@ -27,3 +27,23 @@ CREATE TABLE IF NOT EXISTS order_items (
 );
 CREATE INDEX IF NOT EXISTS orders_location_created_idx ON orders (location_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS order_items_order_idx ON order_items (order_id);
+
+-- Customer registration foundation; no promotion enabled.
+CREATE TABLE IF NOT EXISTS customers (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ email text NOT NULL UNIQUE CHECK (email = lower(btrim(email))),
+ locale text NOT NULL CHECK (locale IN ('fr','en','es')),
+ verified_at timestamptz,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS customer_verification_tokens (
+ token_hash text PRIMARY KEY,
+ customer_id bigint NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+ expires_at timestamptz NOT NULL,
+ consumed_at timestamptz
+);
+CREATE TABLE IF NOT EXISTS customer_sessions (
+ token_hash text PRIMARY KEY,
+ customer_id bigint NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+ expires_at timestamptz NOT NULL
+);
