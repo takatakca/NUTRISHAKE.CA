@@ -52,9 +52,9 @@ test('aucun lien de commande inventé : boutons masqués tant que le registre es
   if (!verified) assert.ok(!/DoorDash|Uber Eats/.test(html));
 });
 
-test('contraintes de stack : ni WordPress, ni MongoDB, aucune dépendance, aucun mode test', () => {
+test('contraintes de stack : ni WordPress, ni MongoDB, dépendances PostgreSQL et SMTP uniquement, aucun mode test', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert.deepEqual(pkg.dependencies, {});
+  assert.deepEqual(Object.keys(pkg.dependencies).sort(), ['nodemailer', 'pg']);
   const files = ['package.json', 'scripts/build-site.mjs', 'scripts/build-catalogue.mjs', 'db/schema.sql'];
   for (const f of files) assert.ok(!/mongo|wp-content|wordpress|sk_test|pk_test|test[_ ]mode/i.test(read(f)), f);
   assert.ok(existsSync(join(root, 'db/schema.sql')));
