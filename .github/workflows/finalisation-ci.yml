@@ -17,3 +17,23 @@ jobs:
       - run: npm test
       - run: node --check server/index.mjs && node --check server/customer-service.mjs && node --check server/customer-routes.mjs
       - run: node --check dist/site-controls.js && node --check dist/signup.js && node --check dist/privacy.js
+      - name: Start actual HTTP server and smoke test (isolated CI, no LIVE credentials)
+        env:
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
+          SMTP_PORT: '587'
+          SMTP_HOST: localhost
+          SMTP_USER: ci
+          SMTP_PASSWORD: ci
+          SMTP_FROM: ci@example.invalid
+          PORT: '3099'
+        run: |
+          npm start > /tmp/nutri-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/nutri-server.log' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3099/ > /tmp/nutri-home.html
+          grep -q 'id="site-language"' /tmp/nutri-home.html
+          grep -q 'id="signup-dialog"' /tmp/nutri-home.html
+          grep -q 'id="privacy-controls"' /tmp/nutri-home.html
+          curl -fsS http://127.0.0.1:3099/confidentialite/ | grep -q 'Pierre Lévesque'
+          curl -fsS http://127.0.0.1:3099/api/customers/session | grep -q '"recognized":false'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3099/api/customers/register)" = 403
