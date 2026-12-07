@@ -38,12 +38,12 @@ function layout({ path, title, desc, body, extraHead = '', page = '' }) {
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="https://${company.domain}${path}"><meta name="robots" content="index,follow">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">
-<style>${css}</style>${extraHead}</head><body>
+<style>${css}</style>${extraHead}<script defer src="/site-controls.js"></script></head><body>
 <a href="#contenu" style="position:absolute;left:-999px">Aller au contenu</a>
-<header><a class="brand" href="/">${esc(company.brand)}</a>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</header>
+<header><a class="brand" href="/">${esc(company.brand)}</a><nav aria-label="Navigation">${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav><label>Langue / Language / Idioma <select id="site-language"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select></label></header>
 ${fraud}<main id="contenu">${body}</main>
 <footer><p>${esc(company.brand)} · ${esc(company.public_name)} · <a href="tel:${company.phone_tel}">${esc(company.phone)}</a> · <a href="mailto:${company.email}">${esc(company.email)}</a></p>
-<p>${esc(company.hours.label)} · <a href="/mentions-legales/">Mentions légales</a></p></footer></body></html>`;
+<p>${esc(company.hours.label)} · <a href="/mentions-legales/">Mentions légales</a></p><p style="text-align:right"><a id="site-help" href="/contact/">Besoin d’aide ?</a></p></footer></body></html>`;
 }
 
 const jsonLd = () => `<script type="application/ld+json">${JSON.stringify(company.locations.map((l) => ({
@@ -121,6 +121,7 @@ for (const [p, html] of Object.entries(pages)) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
 }
+writeFileSync(join(dist, 'site-controls.js'), "(()=>{const s=document.getElementById('site-language');if(!s)return;const dict={fr:['Accueil','Menu','Emplacements','Contact','Mentions légales','Besoin d’aide ?'],en:['Home','Menu','Locations','Contact','Legal notice','Need help?'],es:['Inicio','Menú','Ubicaciones','Contacto','Aviso legal','¿Necesitas ayuda?']};let saved;try{saved=localStorage.getItem('site-language')}catch{};function apply(l){if(!dict[l])l='fr';s.value=l;document.documentElement.lang=l;document.querySelectorAll('header nav a').forEach((a,i)=>a.textContent=dict[l][i]);const legal=document.querySelector('footer a[href=\"/mentions-legales/\"]');if(legal)legal.textContent=dict[l][4];document.getElementById('site-help').textContent=dict[l][5];}apply(saved||navigator.language.slice(0,2));s.addEventListener('change',()=>{try{localStorage.setItem('site-language',s.value)}catch{}apply(s.value)});})();");
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: https://${company.domain}/sitemap.xml\n`);
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.keys(pages).filter((p) => !p.endsWith('.html')).map((p) => `<url><loc>https://${company.domain}${p}</loc></url>`).join('')}</urlset>\n`);
 if (!fraudSnippet) console.warn('AVERTISSEMENT: snippets/appel-en-cours.html absent — snippet « appel en cours » non injecté (voir docs/BLOCAGES.md).');
