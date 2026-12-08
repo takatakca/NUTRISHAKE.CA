@@ -34,6 +34,11 @@ export function createCustomerService() {
       const r=await pool.query('SELECT 1 FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=$1 AND s.expires_at>now() AND c.verified_at IS NOT NULL',[hash(raw)]);
       return r.rowCount===1;
     },
+    async savedOrders(raw) {
+      if(typeof raw!=='string'||!/^[a-f0-9]{64}$/.test(raw))return null;
+      const r=await pool.query("SELECT c.id, COALESCE((SELECT jsonb_agg(jsonb_build_object('id',f.id::text,'label',f.label,'location',f.location_id,'channel',f.channel,'items',(SELECT COALESCE(jsonb_agg(jsonb_build_object('itemId',i.item_id,'format',i.format,'quantity',i.quantity) ORDER BY i.line_no),'[]'::jsonb) FROM customer_order_favorite_items i WHERE i.favorite_id=f.id)) ORDER BY f.id) FROM customer_order_favorites f WHERE f.customer_id=c.id),'[]'::jsonb) AS favorites FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=$1 AND s.expires_at>now() AND c.verified_at IS NOT NULL",[hash(raw)]);
+      return r.rowCount===1?r.rows[0].favorites:null;
+    },
     async close(){await pool.end();mail.close();}
   };
 }
