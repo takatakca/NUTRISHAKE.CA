@@ -6,8 +6,9 @@ export function customerRoutes(service) {
  async function body(req){let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>4096)throw new Error('body limit');chunks.push(chunk);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
  return async function(req,res){
  const path=new URL(req.url,'https://nutrishake.ca').pathname;
- if(!['/api/customers/register','/api/customers/verify','/api/customers/session'].includes(path))return false;
+ if(!['/api/customers/register','/api/customers/verify','/api/customers/session','/api/customers/saved-orders'].includes(path))return false;
  try{
+ if(path.endsWith('/saved-orders')){if(req.method!=='GET'){send(res,405,{error:'method'});return true;}const favorites=await service.savedOrders(cookie(req));send(res,favorites===null?401:200,favorites===null?{error:'authentication required'}:{favorites});return true;}
  if(path.endsWith('/session')&&req.method==='GET'){send(res,200,{recognized:await service.recognized(cookie(req))});return true;}
  if(req.method!=='POST'){send(res,405,{error:'method'});return true;}
  if(req.headers.origin!=='https://nutrishake.ca'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')){send(res,403,{error:'origin or content type'});return true;}
