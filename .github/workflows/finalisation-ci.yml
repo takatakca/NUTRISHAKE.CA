@@ -37,6 +37,25 @@ jobs:
           curl -fsS http://127.0.0.1:3099/confidentialite/ | grep -q 'Pierre Lévesque'
           curl -fsS http://127.0.0.1:3099/api/customers/session | grep -q '"recognized":false'
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3099/api/customers/register)" = 403
+      - name: PostgreSQL isolation with verified TLS (disposable local database)
+        env:
+          DATABASE_URL: postgresql://nutri_test:nutri_test@127.0.0.1:5432/nutri_test
+          NUTRI_ISOLATED_TEST: 'yes'
+          SMTP_PORT: '587'
+          SMTP_HOST: localhost
+          SMTP_USER: ci
+          SMTP_PASSWORD: ci
+          SMTP_FROM: ci@example.invalid
+          NODE_EXTRA_CA_CERTS: /tmp/nutri-test-ca.pem
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE nutri_test LOGIN PASSWORD 'nutri_test'" -c "CREATE DATABASE nutri_test OWNER nutri_test"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost' -keyout /tmp/nutri-test.key -out /tmp/nutri-test-ca.pem
+          sudo install -o postgres -g postgres -m 600 /tmp/nutri-test.key /var/lib/postgresql/nutri-test.key
+          sudo install -o postgres -g postgres -m 644 /tmp/nutri-test-ca.pem /var/lib/postgresql/nutri-test.crt
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET ssl_cert_file='/var/lib/postgresql/nutri-test.crt'" -c "ALTER SYSTEM SET ssl_key_file='/var/lib/postgresql/nutri-test.key'" -c "ALTER SYSTEM SET ssl=on"
+          sudo systemctl restart postgresql
+          node scripts/saved-orders-pg-test.mjs
       - name: Browser journey checks
         env:
           DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
