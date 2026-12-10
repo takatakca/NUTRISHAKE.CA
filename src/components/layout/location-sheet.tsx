@@ -61,7 +61,7 @@ export function LocationSheet() {
         </div>
 
         <LocationGroup
-          label={t("Open locations", "Emplacements ouverts")}
+          label={t("Our locations", "Nos restaurants", "Nuestros restaurantes")}
           badgeClass="border-primary text-primary"
           locations={openLocations}
           selectedId={selected.id}
@@ -157,15 +157,20 @@ function LocationRow({
       </button>
 
       <div className="mt-3 flex gap-2">
-        {orderable ? (
+        {!isClosed && !isComingSoon ? (
           <>
             <Link
               to="/locations/$slug"
               params={{ slug: loc.slug }}
-              onClick={closeLocationSheet}
+              onClick={() => {
+                setSelectedLocationId(loc.id);
+                closeLocationSheet();
+              }}
               className="flex-1 bg-primary px-3 py-2 text-center text-xs font-bold uppercase tracking-widest text-primary-foreground focus-ppp"
             >
-              {t("Order", "Commander")}
+              {orderable
+                ? t("Order", "Commander", "Pedir")
+                : t("Ordering options", "Options de commande", "Opciones de pedido")}
             </Link>
             {loc.google.directionsUrl && (
               <a

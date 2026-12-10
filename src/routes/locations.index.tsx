@@ -1,3 +1,4 @@
+import { LocationHours } from "@/components/shared/location-hours";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
@@ -46,13 +47,13 @@ function LocationsPage() {
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
           {t(
-            `${openLocations.length} open, ${comingSoonLocations.length} coming soon, ${pastLocations.length} part of our story.`,
-            `${openLocations.length} ouverts, ${comingSoonLocations.length} bientôt ouverts, ${pastLocations.length} dans notre histoire.`,
+            `${openLocations.length} locations in Montréal. Choose one for pickup and delivery options.`,
+            `${openLocations.length} restaurants à Montréal. Choisissez une adresse pour voir les options de cueillette et de livraison.`,
           )}
         </p>
 
         <Section
-          title={t("Open now", "Ouverts")}
+          title={t("Our locations", "Nos restaurants", "Nuestros restaurantes")}
           locations={openLocations}
           badgeClass="border-primary text-primary"
         />
@@ -100,7 +101,7 @@ function Section({
                 className={`shrink-0 border px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-widest ${badgeClass}`}
               >
                 {l.lifecycleStatus === "open"
-                  ? t("Open", "Ouvert")
+                  ? t("Hours", "Horaires", "Horario")
                   : l.lifecycleStatus === "coming_soon"
                     ? t("Coming soon", "Bientôt")
                     : t("Closed", "Fermé")}
@@ -111,6 +112,9 @@ function Section({
               <span>
                 {l.address}, {l.city} ({l.province})
               </span>
+            </p>
+            <p className="mt-2 text-sm">
+              <LocationHours store={l} />
             </p>
             <Link
               to="/locations/$slug"

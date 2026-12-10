@@ -64,3 +64,10 @@ console.log(
     required.length +
     " customer routes.",
 );
+
+for (const path of ["/privacy.html", "/data-deletion.html"]) {
+  const page = await read(path);
+  assert.match(await page.text(), /Nutrition Shake/);
+}
+assert.deepEqual(await (await read("/.well-known/assetlinks.json")).json(), []);
+console.log("Verified privacy and data deletion pages and absence of unapproved Android links.");

@@ -1,3 +1,4 @@
+import { DirectLocation } from "@/components/order/direct-location";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -68,7 +69,11 @@ export const Route = createFileRoute("/checkout")({
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/checkout") }],
   }),
-  component: CheckoutPage,
+  component: () => (
+    <DirectLocation>
+      <CheckoutPage />
+    </DirectLocation>
+  ),
 });
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;

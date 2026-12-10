@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { locations, type Lang, type OrderMode } from "@/data/menu";
 import { NDG_LOCATION_ID, locationById, restaurantLocations } from "@/config/locations";
 import { track } from "@/lib/analytics";
@@ -145,6 +146,10 @@ export function PPPProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
+      const detected = (navigator.languages?.length ? navigator.languages : [navigator.language])
+        .map((tag) => tag.toLowerCase().split("-")[0])
+        .find((code): code is Lang => !!code && isLang(code));
+      if (detected) setState((current) => ({ ...current, lang: detected }));
       const raw = window.localStorage.getItem(KEY);
       if (raw) {
         const stored = JSON.parse(raw) as Partial<Persisted>;
@@ -184,7 +189,11 @@ export function PPPProvider({ children }: { children: ReactNode }) {
             /* storage unavailable */
           }
         }
-        setState((s) => ({ ...s, ...stored }));
+        setState((s) => ({
+          ...s,
+          ...stored,
+          lang: stored.preferredLanguage ?? stored.lang ?? s.lang,
+        }));
       }
     } catch {
       /* ignore unreadable storage */
@@ -386,5 +395,10 @@ export function useSelectedLocation() {
 /** The selected storefront from the multi-location registry (config/locations). */
 export function useSelectedRestaurantLocation() {
   const { selectedLocationId } = usePPP();
-  return locationById(selectedLocationId) ?? restaurantLocations[0]!;
+  // The storefront being viewed takes precedence without silently rewriting a saved cart.
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const viewed = restaurantLocations.find(
+    (loc) => path.replace(/\/$/, "") === `/locations/${loc.slug}`,
+  );
+  return viewed ?? locationById(selectedLocationId) ?? restaurantLocations[0]!;
 }

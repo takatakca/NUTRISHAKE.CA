@@ -28,7 +28,7 @@ export const Route = createFileRoute("/around-the-web")({
       {
         name: "description",
         content:
-          "Every place Nutrition Shake shows up online: Google, review platforms, directories, social accounts, delivery marketplaces.",
+          "Find Nutrition Shake on Uber Eats and DoorDash and check ordering options at each location.",
       },
       { property: "og:title", content: "Talking About Nutrition Shake — Around the Web" },
       {
@@ -117,7 +117,7 @@ function AroundTheWebPage() {
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <AroundHero />
 
-        {googleSummary && (
+        {googleSummary && ndg.google.listingUrl && (
           <Reveal as="section" className="mt-16 scroll-mt-24">
             <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
               {t("What people say", "Ce qu'on en dit")}
@@ -152,8 +152,8 @@ function AroundTheWebPage() {
           eyebrow={t("Follow the kitchen", "Suivez la cuisine")}
           title={t("Nutrition Shake, day to day", "Nutrition Shake, au quotidien")}
           intro={t(
-            "New drops, specials and what's coming out of the fryer — posted by the Nutrition Shake team on the accounts below.",
-            "Nouveautés, spéciaux et ce qui sort de la friteuse — publiés par l'équipe Nutrition Shake sur les comptes ci-dessous.",
+            "News and seasonal specials from the Nutrition Shake team.",
+            "Nouveautés et offres de saison de l’équipe Nutrition Shake.",
           )}
           records={social}
           actionLabel={t("Follow", "Suivre")}

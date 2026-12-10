@@ -65,16 +65,19 @@ export function brandKitchens(brand: Brand, lang: "en" | "fr" | "es"): BrandKitc
 const PLATFORM_TO_CHANNEL = { ubereats: "uber_eats", doordash: "doordash", skip: "skip" } as const;
 
 /**
- * Delivery-app buttons for the order sheet and the mobile menu: Nutrition Shake's own channels on Nutrition Shake, the brand's live
- * store pages elsewhere (first kitchen that has one per app).
+ * With an explicit storefront, never fall back to a different kitchen.
  */
-export function useOrderingChannels(lang: "en" | "fr" | "es"): OrderingChannelConfig[] {
+export function useOrderingChannels(
+  lang: "en" | "fr" | "es",
+  slug?: string,
+): OrderingChannelConfig[] {
   const brand = useBrand();
   return useMemo(() => {
-    if (brand.id === DEFAULT_BRAND_ID) return orderingChannels;
+    const kitchenId = slug === "saint-leonard" ? "st-leonard" : slug;
     const seen = new Set<string>();
     const out: OrderingChannelConfig[] = [];
     for (const { kitchen } of brand.kitchens) {
+      if (kitchenId && kitchenId !== kitchen) continue;
       for (const link of liveLinks(brand, kitchen)) {
         const id = PLATFORM_TO_CHANNEL[link.platform];
         if (seen.has(id)) continue;
@@ -93,5 +96,5 @@ export function useOrderingChannels(lang: "en" | "fr" | "es"): OrderingChannelCo
       }
     }
     return out;
-  }, [brand, lang]);
+  }, [brand, lang, slug]);
 }

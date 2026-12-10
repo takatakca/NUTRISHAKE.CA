@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { InquiryForm } from "@/components/support/inquiry-form";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, ChefHat, Truck, Users, Wrench } from "lucide-react";
+import { ChefHat, Truck, Users, Wrench } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
@@ -9,7 +9,6 @@ import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { Reveal } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
-import { pppBusiness } from "@/config/business";
 import { saladeGyros as crew } from "@/data/brand-photos";
 import { canonicalUrl } from "@/config/site";
 
@@ -39,11 +38,13 @@ export const Route = createFileRoute("/careers")({
 const roles = [
   {
     icon: ChefHat,
+    es: { t: "Cocina", d: "Preparación de ensaladas y sándwiches y trabajo en cocina." },
     en: { t: "Kitchen", d: "Line cooks and prep, salad and sub stations." },
     fr: { t: "Cuisine", d: "Cuisiniers et préparation, postes salades et sous-marins." },
   },
   {
     icon: Users,
+    es: { t: "Atención al cliente", d: "Mostrador, pedidos por teléfono y atención en el local." },
     en: {
       t: "Counter / Guest Experience",
       d: "Front counter, phone orders and in-store guest experience.",
@@ -55,6 +56,7 @@ const roles = [
   },
   {
     icon: Truck,
+    es: { t: "Reparto y operaciones", d: "Reparto y tareas diarias según la sucursal." },
     en: {
       t: "Delivery / Operations",
       d: "Where applicable — delivery and day-to-day store operations.",
@@ -66,6 +68,7 @@ const roles = [
   },
   {
     icon: Wrench,
+    es: { t: "Gerencia", d: "Coordinación de turnos y gestión de sucursales de Nutrition Shake." },
     en: {
       t: "Management",
       d: "Shift leads and store management across Nutrition Shake locations.",
@@ -79,12 +82,6 @@ const roles = [
 
 function CareersPage() {
   const { t, lang } = usePPP();
-  const [submitted, setSubmitted] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState(roles[0]!.en.t);
-
-  const applyHref = pppBusiness.legacyExternalMenuUrl ? null : null;
 
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
@@ -122,7 +119,7 @@ function CareersPage() {
           </Reveal>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {roles.map((r, i) => {
-              const c = lang === "fr" ? r.fr : r.en;
+              const c = r[lang];
               const Icon = r.icon;
               return (
                 <Reveal
@@ -166,68 +163,14 @@ function CareersPage() {
               {t("Apply", "Postuler")}
             </p>
             <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-5xl">
-              {t("Send us your application", "Envoyez-nous votre candidature")}
+              {t(
+                "Prepare your application",
+                "Préparez votre candidature",
+                "Prepara tu candidatura",
+              )}
             </h2>
           </Reveal>
-          {submitted ? (
-            <Reveal delay={80} className="mt-6 border border-border bg-card p-6">
-              <p className="font-display text-2xl uppercase">
-                {t("Thanks — we'll be in touch.", "Merci — nous vous contacterons.")}
-              </p>
-            </Reveal>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSubmitted(true);
-              }}
-              className="mt-6 grid gap-3"
-            >
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t("Full name", "Nom complet")}
-                className="border border-border bg-background px-3 py-3 text-sm focus-ppp"
-              />
-              <input
-                required
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t("Email", "Courriel")}
-                className="border border-border bg-background px-3 py-3 text-sm focus-ppp"
-              />
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="border border-border bg-background px-3 py-3 text-sm focus-ppp"
-              >
-                {roles.map((r) => (
-                  <option key={r.en.t} value={r.en.t}>
-                    {lang === "fr" ? r.fr.t : r.en.t}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                className="press-tap mt-1 bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
-              >
-                {t("Submit application", "Envoyer la candidature")}
-              </button>
-              {applyHref && (
-                <a
-                  href={applyHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-1 flex items-center justify-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground focus-ppp"
-                >
-                  {t("Or apply externally", "Ou postuler ailleurs")}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              )}
-            </form>
-          )}
+          <InquiryForm roles={roles} />
         </section>
       </main>
       <PPPFooter />

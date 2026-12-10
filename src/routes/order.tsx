@@ -1,3 +1,4 @@
+import { DirectLocation } from "@/components/order/direct-location";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Bike, Mic, Phone, Search, ShoppingBag, X } from "lucide-react";
@@ -47,7 +48,11 @@ export const Route = createFileRoute("/order")({
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/order") }],
   }),
-  component: OrderPage,
+  component: () => (
+    <DirectLocation>
+      <OrderPage />
+    </DirectLocation>
+  ),
 });
 
 function OrderPage() {

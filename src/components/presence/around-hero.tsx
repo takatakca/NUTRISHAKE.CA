@@ -2,7 +2,7 @@ import { saladeCesar as storefrontNight } from "@/data/brand-photos";
 import { PlatformMark } from "@/components/presence/platform-mark";
 import { usePointerDepth } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
-import { presenceCounts } from "@/config/presence-directory";
+import { livePresence, presenceCounts } from "@/config/presence-directory";
 
 /**
  * Editorial hero for /around-the-web. Counts are derived from the presence
@@ -20,7 +20,7 @@ export function AroundHero() {
     { value: counts.reviews, label: t("Reviews & listings", "Avis et fiches") },
   ];
 
-  const chips = ["google", "instagram", "facebook", "uber-eats", "doordash", "tripadvisor"];
+  const chips = [...new Set(livePresence().map((r) => r.iconKey))].slice(0, 6);
 
   return (
     <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
@@ -29,32 +29,33 @@ export function AroundHero() {
           {t("Nutrition Shake around the web", "Nutrition Shake partout sur le web")}
         </p>
         <h1 className="mt-2 font-display text-5xl uppercase leading-[0.85] sm:text-7xl">
-          {t("Real places.", "Vrais endroits.")}
+          {t("Where to order", "Où commander", "Dónde pedir")}
           <br />
-          {t("Real reviews.", "Vrais avis.")}
-          <br />
-          <span className="text-flame">{t("Real Nutrition Shake.", "Vrai Nutrition Shake.")}</span>
+          <span className="text-flame">Nutrition Shake</span>
         </h1>
         <p className="mt-4 max-w-lg text-sm text-muted-foreground">
           {t(
-            "People find Nutrition Shake in more than one place. Here are the profiles, reviews and ordering pages that are actually ours — plus where the very first Nutrition Shake kitchen lives on in the record.",
-            "On trouve Nutrition Shake à plus d'un endroit. Voici nos vrais profils, avis et pages de commande — et l'endroit où la toute première cuisine Nutrition Shake demeure inscrite en ligne.",
+            "Choose a platform below and check the pickup address before you order.",
+            "Choisissez une plateforme et vérifiez l’adresse de cueillette avant de commander.",
+            "Elige una plataforma y verifica la dirección de recogida antes de pedir.",
           )}
         </p>
 
         <dl className="mt-6 grid grid-cols-2 gap-y-4 border-t border-border pt-5 sm:grid-cols-4">
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              className="border-l border-border pl-3 first:border-l-0 first:pl-0 sm:pl-4"
-            >
-              <dt className="sr-only">{s.label}</dt>
-              <dd className="font-display text-4xl leading-none">{s.value}</dd>
-              <p className="mt-1 text-[0.55rem] font-bold uppercase tracking-[0.25em] text-muted-foreground">
-                {s.label}
-              </p>
-            </div>
-          ))}
+          {stats
+            .filter((s) => s.value > 0)
+            .map((s) => (
+              <div
+                key={s.label}
+                className="border-l border-border pl-3 first:border-l-0 first:pl-0 sm:pl-4"
+              >
+                <dt className="sr-only">{s.label}</dt>
+                <dd className="font-display text-4xl leading-none">{s.value}</dd>
+                <p className="mt-1 text-[0.55rem] font-bold uppercase tracking-[0.25em] text-muted-foreground">
+                  {s.label}
+                </p>
+              </div>
+            ))}
         </dl>
       </div>
 

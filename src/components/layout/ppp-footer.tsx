@@ -114,21 +114,12 @@ function PPPOwnFooter() {
               </Link>
             )}
 
-            <form
-              className="mt-6 flex max-w-sm border border-border"
-              onSubmit={(e) => e.preventDefault()}
+            <Link
+              to="/offers"
+              className="mt-6 flex min-h-11 w-fit items-center border border-border px-5 py-3 text-sm font-bold hover:border-primary focus-ppp"
             >
-              <input
-                type="email"
-                required
-                placeholder={t("Get our offers", "Recevez nos offres", "Recibe nuestras ofertas")}
-                aria-label={t("Email address", "Adresse courriel", "Correo electrónico")}
-                className="w-full bg-secondary px-3 py-3 text-sm outline-none placeholder:text-muted-foreground"
-              />
-              <button className="bg-primary px-5 text-xs font-bold uppercase tracking-widest text-primary-foreground focus-ppp">
-                {t("Subscribe", "S'abonner", "Suscribirse")}
-              </button>
-            </form>
+              {t("View offers", "Voir les offres", "Ver ofertas")}
+            </Link>
 
             <ul className="mt-6 flex flex-wrap gap-2">
               {pppSocials
@@ -276,6 +267,17 @@ function PPPOwnFooter() {
         </p>
         <div className="mt-4 flex justify-start">
           <LanguageSwitcher variant="compact" />
+        </div>
+        <div className="flex flex-wrap gap-x-5 py-3 text-sm text-muted-foreground">
+          <a href="/privacy.html" className="inline-flex min-h-11 items-center underline focus-ppp">
+            {t("Privacy policy", "Confidentialité", "Privacidad")}
+          </a>
+          <a
+            href="/data-deletion.html"
+            className="inline-flex min-h-11 items-center underline focus-ppp"
+          >
+            {t("Delete my data", "Supprimer mes données", "Eliminar mis datos")}
+          </a>
         </div>
         <p className="border-t border-border py-5 text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
           © {new Date().getFullYear()} {pppBusiness.displayName}

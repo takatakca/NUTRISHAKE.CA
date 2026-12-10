@@ -113,14 +113,14 @@ function pppHead() {
       {
         name: "description",
         content:
-          "Order Nutrition Shake (Notre-Dame-de-Grâce) for pickup or delivery. Protein salads, a vegetarian sub, tacos and drinks, Nutrition Shake Rewards and gift cards.",
+          "Order Nutrition Shake (Notre-Dame-de-Grâce) for pickup or delivery. Protein salads, a vegetarian sub, tacos and drinks.",
       },
       { name: "author", content: "Nutrition Shake" },
       { property: "og:title", content: "Nutrition Shake NDG | Salades protéinées & breuvages" },
       {
         property: "og:description",
         content:
-          "Order pickup or delivery from 6280 Av. Somerled, Notre-Dame-de-Grâce, and earn Nutrition Shake Rewards.",
+          "Explore the Nutrition Shake menu and find our locations in Notre-Dame-de-Grâce and Saint-Léonard.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -163,6 +163,26 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function SkipToContent() {
+  const { t } = usePPP();
+  return (
+    <button
+      type="button"
+      data-skip-content
+      className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[999] focus:bg-white focus:p-4 focus:text-black"
+      onClick={() => {
+        const target = document.querySelector("main") ?? document.querySelector("h1");
+        if (!(target instanceof HTMLElement)) return;
+        if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }}
+    >
+      {t("Skip to content", "Aller au contenu", "Saltar al contenido")}
+    </button>
+  );
+}
+
 function RootComponent() {
   const { queryClient, brandId } = Route.useRouteContext();
 
@@ -172,6 +192,7 @@ function RootComponent() {
         <PPPProvider>
           <CustomerSessionProvider>
             <HtmlLangSync />
+            <SkipToContent />
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
             {/* Nutrition Shake's own sign-up offer: only on Nutrition Shake's domain. */}

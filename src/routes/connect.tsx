@@ -6,7 +6,6 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
-import { StayInTheLoop } from "@/components/marketing/stay-in-the-loop";
 import { pppSocials } from "@/components/home/follow-ppp";
 import { GoogleGlyph } from "@/components/brand/social-icons";
 import { usePPP } from "@/context/ppp-store";
@@ -22,12 +21,13 @@ export const Route = createFileRoute("/connect")({
       {
         name: "description",
         content:
-          "Order Nutrition Shake in NDG direct, or on Uber Eats, DoorDash and Skip. Follow Nutrition Shake on Instagram, TikTok, Facebook and X, and find us on Google.",
+          "Find the Nutrition Shake NDG menu, Uber Eats and DoorDash links, directions and the restaurant phone number.",
       },
       { property: "og:title", content: "Find Nutrition Shake Online" },
       {
         property: "og:description",
-        content: "Every way to order, follow and reach Nutrition Shake at 6280 Av. Somerled, NDG.",
+        content:
+          "Find the menu, contact details and directions to Nutrition Shake at 6280 Av. Somerled, NDG.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl("/connect") },
@@ -41,32 +41,39 @@ export const Route = createFileRoute("/connect")({
 function ConnectPage() {
   const { t } = usePPP();
   const { googleProfile, address, phone } = pppBusiness;
+  const directories = [
+    { name: "Google", href: externalPresence.discovery.google },
+    { name: "Birdeye", href: externalPresence.discovery.birdeye },
+    { name: "Restoenligne", href: externalPresence.discovery.restoEnLigne },
+  ].filter((d): d is { name: string; href: string } => !!d.href);
+  const showRating = googleProfile.rating != null && googleProfile.reviewCount != null;
 
   return (
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
       <PPPHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <h1 className="font-display text-5xl uppercase leading-[0.85] sm:text-7xl">
-          {t("Find Nutrition Shake", "Trouver Nutrition Shake")}{" "}
-          <span className="text-flame">{t("online", "en ligne")}</span>
+          {t("Find Nutrition Shake", "Trouver Nutrition Shake", "Encuentra Nutrition Shake")}{" "}
+          <span className="text-flame">{t("online", "en ligne", "en línea")}</span>
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
           {t(
-            "Order Nutrition Shake in Notre-Dame-de-Grâce for pickup or delivery — direct with Nutrition Shake, or on Uber Eats, DoorDash and Skip.",
-            "Commandez Nutrition Shake à Notre-Dame-de-Grâce pour cueillette ou livraison — direct avec Nutrition Shake, ou sur Uber Eats, DoorDash et Skip.",
+            "Browse the Notre-Dame-de-Grâce menu or order through Uber Eats or DoorDash.",
+            "Consultez le menu de Notre-Dame-de-Grâce ou commandez sur Uber Eats ou DoorDash.",
+            "Consulta el menú de Notre-Dame-de-Grâce o pide por Uber Eats o DoorDash.",
           )}
         </p>
 
         <section className="mt-8">
           <h2 className="font-display text-3xl uppercase leading-none">
-            {t("Order online", "Commander en ligne")}
+            {t("Order online", "Commander en ligne", "Pedir en línea")}
           </h2>
-          <div className="mt-3 grid gap-2 sm:grid-cols-4">
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
             <Link
               to="/order"
               className="press-tap cta-glow flex items-center justify-between gap-3 bg-primary p-5 font-display text-2xl uppercase leading-none text-primary-foreground focus-ppp"
             >
-              {t("Nutrition Shake Direct", "Nutrition Shake Direct")}
+              {t("Browse the menu", "Consulter le menu", "Ver el menú")}
               <ArrowUpRight className="h-5 w-5" />
             </Link>
             {orderingChannels.map((c) => (
@@ -76,7 +83,7 @@ function ConnectPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackExternalOrder(c.id)}
-                aria-label={c.labelEn}
+                aria-label={t(c.labelEn, c.labelFr, "Pedir por " + c.name)}
                 className="press-tap group flex flex-col justify-between gap-4 border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary focus-ppp"
               >
                 <img
@@ -93,51 +100,55 @@ function ConnectPage() {
           </div>
         </section>
 
-        <section className="mt-8">
-          <h2 className="font-display text-3xl uppercase leading-none">{t("Social", "Réseaux")}</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {pppSocials.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackSocialLink(s.id)}
-                  aria-label={`Visit Nutrition Shake on ${s.name}`}
-                  className="group inline-flex items-center gap-2 border border-border px-5 py-3 transition-transform duration-200 hover:scale-[1.08] hover:border-primary focus-ppp"
-                >
-                  <s.Icon className="h-5 w-5 text-primary" />
-                  <span className="font-display text-lg uppercase leading-none">{s.name}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="mt-8 grid gap-2 lg:grid-cols-2">
-          <div className="border border-border bg-card p-5">
+        {pppSocials.length > 0 && (
+          <section className="mt-8">
             <h2 className="font-display text-3xl uppercase leading-none">
-              {t("Reviews & discovery", "Avis et répertoires")}
+              {t("Social", "Réseaux", "Redes sociales")}
             </h2>
-            <p className="mt-2 flex items-center gap-2 text-sm">
-              <Star className="h-4 w-4 fill-accent text-accent" />
-              {googleProfile.rating?.toFixed(1)} ·{" "}
-              {t(
-                `${googleProfile.reviewCount} Google reviews`,
-                `${googleProfile.reviewCount} avis Google`,
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {pppSocials.map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackSocialLink(s.id)}
+                    aria-label={`Visit Nutrition Shake on ${s.name}`}
+                    className="group inline-flex items-center gap-2 border border-border px-5 py-3 transition-transform duration-200 hover:scale-[1.08] hover:border-primary focus-ppp"
+                  >
+                    <s.Icon className="h-5 w-5 text-primary" />
+                    <span className="font-display text-lg uppercase leading-none">{s.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="mt-8 grid gap-2 lg:grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
+          {(showRating || directories.length > 0) && (
+            <div className="border border-border bg-card p-5">
+              <h2 className="font-display text-3xl uppercase leading-none">
+                {t("Reviews & discovery", "Avis et répertoires", "Reseñas y directorios")}
+              </h2>
+              {showRating && (
+                <p className="mt-2 flex items-center gap-2 text-sm">
+                  <Star className="h-4 w-4 fill-accent text-accent" />
+                  {googleProfile.rating?.toFixed(1)} ·{" "}
+                  {t(
+                    `${googleProfile.reviewCount} Google reviews`,
+                    `${googleProfile.reviewCount} avis Google`,
+                    `${googleProfile.reviewCount} reseñas de Google`,
+                  )}
+                  {googleProfile.lastSyncedAt && (
+                    <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground">
+                      {t("Updated", "Mise à jour", "Actualizado")} {googleProfile.lastSyncedAt}
+                    </span>
+                  )}
+                </p>
               )}
-              <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground">
-                {t("synced", "màj")} {googleProfile.lastSyncedAt}
-              </span>
-            </p>
-            <ul className="mt-4 grid gap-2">
-              {[
-                { name: "Google", href: externalPresence.discovery.google },
-                { name: "Birdeye", href: externalPresence.discovery.birdeye },
-                { name: "Restoenligne", href: externalPresence.discovery.restoEnLigne },
-              ]
-                .filter((d): d is { name: string; href: string } => !!d.href)
-                .map((d) => (
+              <ul className="mt-4 grid gap-2">
+                {directories.map((d) => (
                   <li key={d.name}>
                     <a
                       href={d.href}
@@ -150,12 +161,13 @@ function ConnectPage() {
                     </a>
                   </li>
                 ))}
-            </ul>
-          </div>
+              </ul>
+            </div>
+          )}
 
           <div className="border border-border bg-card p-5">
             <h2 className="font-display text-3xl uppercase leading-none">
-              {t("Contact & Google", "Contact et Google")}
+              {t("Contact & directions", "Contact et itinéraire", "Contacto e indicaciones")}
             </h2>
             <address className="mt-3 space-y-2 not-italic text-sm">
               <p className="flex items-start gap-2">
@@ -190,7 +202,7 @@ function ConnectPage() {
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 border border-border px-4 py-3 font-display text-lg uppercase leading-none hover:border-primary focus-ppp"
               >
-                {t("Get directions", "Itinéraire")}
+                {t("Get directions", "Itinéraire", "Cómo llegar")}
               </a>
               {pppBusiness.google.reviewsUrl && (
                 <a
@@ -207,7 +219,12 @@ function ConnectPage() {
         </section>
 
         <section className="mt-8">
-          <StayInTheLoop />
+          <Link
+            to="/offers"
+            className="inline-flex min-h-11 items-center border border-border px-5 py-3 font-bold hover:border-primary focus-ppp"
+          >
+            {t("View offers", "Voir les offres", "Ver ofertas")}
+          </Link>
         </section>
       </main>
       <PPPFooter />

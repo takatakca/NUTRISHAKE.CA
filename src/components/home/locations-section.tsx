@@ -1,3 +1,4 @@
+import { LocationHours } from "@/components/shared/location-hours";
 import {
   Clock,
   ExternalLink,
@@ -9,7 +10,7 @@ import {
   Tv,
   Wifi,
 } from "lucide-react";
-import { saladeCesar as storefront } from "@/data/brand-photos";
+import { saladeCesar } from "@/data/brand-photos";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { pppBusiness } from "@/config/business";
 import { externalPresence } from "@/config/external-presence";
@@ -32,6 +33,11 @@ export function LocationsSection() {
   const { t, lang, openOrderSheet } = usePPP();
   const store = useSelectedRestaurantLocation();
   const { serviceOptions } = pppBusiness;
+  const mapTitle = t(
+    `Map of ${store.neighborhood}`,
+    `Carte de ${store.neighborhood}`,
+    `Mapa de ${store.neighborhood}`,
+  );
   const orderable = canOrder(store);
   const google = store.google;
   const googleProfile = {
@@ -48,11 +54,8 @@ export function LocationsSection() {
         <Reveal className="relative">
           <div className="relative h-56 overflow-hidden lg:h-[22rem]">
             <img
-              src={storefront}
-              alt={t(
-                "Nutrition Shake on Avenue Somerled in Notre-Dame-de-Grâce at night",
-                "Nutrition Shake sur l'avenue Somerled à Notre-Dame-de-Grâce, le soir",
-              )}
+              src={saladeCesar}
+              alt={t("Caesar salad", "Salade César", "Ensalada César")}
               loading="lazy"
               className="ken-burns h-full w-full object-cover"
             />
@@ -65,7 +68,7 @@ export function LocationsSection() {
           {google.embedUrl && (
             <div className="relative hidden border-t border-border lg:block">
               <iframe
-                title={t("Map to Nutrition Shake NDG", "Carte vers Nutrition Shake NDG")}
+                title={mapTitle}
                 src={google.embedUrl!}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -141,9 +144,7 @@ export function LocationsSection() {
 
           <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="h-4 w-4 shrink-0 text-primary" />
-            {store.statusNote
-              ? t(`Google listing: ${store.statusNote}`, `Fiche Google : ${store.statusNote}`)
-              : t("Hours available in the ordering experience", "Heures affichées à la commande")}
+            <LocationHours store={store} />
           </p>
           {googleProfile.priceRange && (
             <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
@@ -176,6 +177,13 @@ export function LocationsSection() {
               >
                 {t("Order", "Commander")}
               </button>
+            ) : store.lifecycleStatus === "open" ? (
+              <a
+                className="inline-flex min-h-11 items-center justify-center underline focus-ppp"
+                href={`/locations/${store.slug}`}
+              >
+                {t("Ordering options", "Options de commande", "Opciones de pedido")}
+              </a>
             ) : (
               <p className="flex items-center justify-center border border-dashed border-border px-5 py-3.5 text-center text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">
                 {store.lifecycleStatus === "coming_soon"
@@ -210,7 +218,7 @@ export function LocationsSection() {
                 {t("Show map", "Voir la carte")}
               </summary>
               <iframe
-                title={t("Map to Nutrition Shake NDG", "Carte vers Nutrition Shake NDG")}
+                title={mapTitle}
                 src={google.embedUrl!}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

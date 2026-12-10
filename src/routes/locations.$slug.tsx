@@ -1,3 +1,4 @@
+import { LocationHours } from "@/components/shared/location-hours";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ExternalLink, MapPin, Phone } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
@@ -106,7 +107,7 @@ function LocationDetailPage() {
               ? t("Closed", "Fermé")
               : isComingSoon
                 ? t("Coming soon", "Bientôt ouvert")
-                : t("Open", "Ouvert")}
+                : t("Location", "Restaurant", "Restaurante")}
           </span>
         </div>
 
@@ -167,11 +168,7 @@ function LocationDetailPage() {
             </address>
 
             <p className="mt-4 text-sm text-muted-foreground">
-              {loc.statusNote ??
-                t(
-                  "Hours not confirmed for this location yet.",
-                  "Heures non confirmées pour cet emplacement.",
-                )}
+              <LocationHours store={loc} />
             </p>
 
             <div className="mt-5 grid gap-2 sm:grid-cols-2">

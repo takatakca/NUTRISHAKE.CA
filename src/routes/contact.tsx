@@ -200,9 +200,13 @@ function ContactPage() {
                 {location.support.marketplaceNote && (
                   <p className="mt-4 border border-border bg-background p-3 text-xs text-muted-foreground">
                     {t(
-                      "Ordered through Uber Eats, DoorDash or Skip? Use that app's support for refunds and delivery issues — visit /support for the right link.",
-                      "Commandé via Uber Eats, DoorDash ou Skip? Utilisez le support de cette application pour les remboursements et les problèmes de livraison — visitez /support pour le bon lien.",
-                    )}
+                      "For a refund or delivery issue, use the app you ordered with.",
+                      "Pour un remboursement ou un problème de livraison, utilisez l’application de commande.",
+                      "Para solicitar un reembolso o resolver un problema de entrega, usa la aplicación del pedido.",
+                    )}{" "}
+                    <a href="/support" className="underline focus-ppp">
+                      {t("Get help", "Obtenir de l’aide", "Obtener ayuda")}
+                    </a>
                   </p>
                 )}
 

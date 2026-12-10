@@ -45,7 +45,7 @@ export const Route = createFileRoute("/")({
 function pppHomeHead() {
   return {
     meta: [
-      { title: "Nutrition Shake | Protein Salads & Breuvages in NDG" },
+      { title: "Nutrition Shake | Protein Salads & Drinks in Montréal" },
       {
         name: "description",
         content:
@@ -55,7 +55,7 @@ function pppHomeHead() {
       {
         property: "og:description",
         content:
-          "Voice and text food search, pickup or delivery, combos and Nutrition Shake Rewards — 6280 Av. Somerled, Notre-Dame-de-Grâce.",
+          "Find protein salads, vegetarian options and drinks at Nutrition Shake in Notre-Dame-de-Grâce and Saint-Léonard.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -20,7 +20,7 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/menu")({
   head: () => ({
     meta: [
-      { title: "Full Menu — Nutrition Shake NDG | Protein Salads & Breuvages" },
+      { title: "Full Menu — Nutrition Shake NDG | Protein Salads & Drinks" },
       {
         name: "description",
         content:

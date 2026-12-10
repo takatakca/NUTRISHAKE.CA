@@ -1,7 +1,8 @@
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { usePPP } from "@/context/ppp-store";
-import { orderingChannels } from "@/config/external-presence";
+import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { canOrder } from "@/config/locations";
+import { useOrderingChannels } from "@/context/brand";
 import { trackExternalOrder } from "@/lib/analytics";
 import { Reveal } from "@/components/motion/reveal";
 
@@ -10,7 +11,9 @@ import { Reveal } from "@/components/motion/reveal";
  * marketplaces are clearly available but secondary.
  */
 export function OrderYourWay() {
-  const { t, openOrderSheet } = usePPP();
+  const { t, lang, openOrderSheet } = usePPP();
+  const store = useSelectedRestaurantLocation();
+  const orderingChannels = useOrderingChannels(lang, store.slug);
 
   return (
     <section id="order-your-way" className="mx-auto max-w-[110rem] px-3 py-10 sm:px-6 lg:py-14">
@@ -24,42 +27,45 @@ export function OrderYourWay() {
         </h2>
       </Reveal>
 
-      <Reveal delay={80} className="mt-5 grid gap-2 border border-border bg-card p-5 sm:p-7">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
-            <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              {t("Straight from our kitchen", "Directement de notre cuisine")}
-            </p>
-            <h3 className="mt-1 font-display text-4xl uppercase leading-none sm:text-5xl">
-              {t("Order direct with Nutrition Shake", "Commander direct avec Nutrition Shake")}
-            </h3>
-            <p className="mt-2 max-w-lg text-sm text-muted-foreground">
-              {t(
-                "Pickup or delivery straight from our NDG kitchen on Somerled — full menu, every option.",
-                "Cueillette ou livraison directement de notre cuisine NDG sur Somerled — menu complet, toutes les options.",
-              )}
-            </p>
+      {canOrder(store) && (
+        <Reveal delay={80} className="mt-5 grid gap-2 border border-border bg-card p-5 sm:p-7">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
+                {t("Straight from our kitchen", "Directement de notre cuisine")}
+              </p>
+              <h3 className="mt-1 font-display text-4xl uppercase leading-none sm:text-5xl">
+                {t("Order direct with Nutrition Shake", "Commander direct avec Nutrition Shake")}
+              </h3>
+              <p className="mt-2 max-w-lg text-sm text-muted-foreground">
+                {t(
+                  "Pickup or delivery straight from our NDG kitchen on Somerled — full menu, every option.",
+                  "Cueillette ou livraison directement de notre cuisine NDG sur Somerled — menu complet, toutes les options.",
+                )}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to="/order"
+                className="press-tap cta-glow inline-flex items-center gap-2 bg-primary px-7 py-4 font-display text-2xl uppercase leading-none text-primary-foreground focus-ppp"
+              >
+                <Sparkles className="h-5 w-5" />
+                {t("Start order", "Commander")}
+              </Link>
+              <button
+                onClick={openOrderSheet}
+                className="press-tap border border-border px-5 py-4 font-display text-lg uppercase leading-none transition-colors hover:border-primary focus-ppp"
+              >
+                {t("Other ways to order", "Autres façons de commander")}
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to="/order"
-              className="press-tap cta-glow inline-flex items-center gap-2 bg-primary px-7 py-4 font-display text-2xl uppercase leading-none text-primary-foreground focus-ppp"
-            >
-              <Sparkles className="h-5 w-5" />
-              {t("Start order", "Commander")}
-            </Link>
-            <button
-              onClick={openOrderSheet}
-              className="press-tap border border-border px-5 py-4 font-display text-lg uppercase leading-none transition-colors hover:border-primary focus-ppp"
-            >
-              {t("Other ways to order", "Autres façons de commander")}
-            </button>
-          </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
 
       <p className="mt-6 text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-        {t("Or order with a delivery app", "Ou commandez avec une app de livraison")}
+        {store.neighborhood} ·{" "}
+        {t("Delivery apps", "Applications de livraison", "Aplicaciones de entrega")}
       </p>
       <ul className="mt-2 -mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
         {orderingChannels.map((c, i) => (

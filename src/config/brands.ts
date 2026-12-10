@@ -192,7 +192,7 @@ export const BRANDS: Brand[] = [
     accent: "#6fe3c8",
     accent2: "#d4f57a",
     cuisine: {
-      en: ["Protein salads", "Vegetarian", "Breuvages"],
+      en: ["Protein salads", "Vegetarian", "Drinks"],
       fr: ["Salades protéinées", "Végétarien", "Breuvages"],
     },
     titleHead: "salades protéinées",

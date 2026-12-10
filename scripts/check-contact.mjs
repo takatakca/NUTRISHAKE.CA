@@ -51,6 +51,84 @@ try {
     console.log(
       `Verified contact form, official logo and canonical URL at ${viewport.width} × ${viewport.height}`,
     );
+    // Make sure navigation, language selection and local drafts work after hydration.
+    await page.waitForFunction(() => document.documentElement.lang === "fr-CA");
+    const skip = page.locator("[data-skip-content]");
+    await skip.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement?.tagName), "MAIN");
+    for (const href of ["/franchise", "/careers", "/contact", "/privacy.html", "/data-deletion.html"]) {
+      assert.ok(await page.locator('footer a[href="' + href + '"]').count(), "Missing " + href);
+    }
+    assert.equal(await page.locator("footer form").count(), 0);
+    if (viewport.width === 390) {
+      const toggle = page.locator("header button[aria-expanded]").first();
+      await toggle.click();
+      for (const href of ["/franchise", "/careers", "/contact"]) {
+        assert.ok(await page.locator('header a[href="' + href + '"]:visible').count(), href);
+      }
+      await toggle.click();
+      assert.ok(await page.locator('nav a[href="/help"]:visible').count());
+    }
+    for (const route of ["/careers", "/franchise"]) {
+      await page.goto(origin + route);
+      await page.waitForFunction(() => document.documentElement.lang === "fr-CA");
+      const form = page.locator("main form").filter({ has: page.locator("#inquiry-name") });
+      const prepareDraft = form.locator("button[type=submit]");
+      const emailLink = form.locator("a[href^='mailto:']");
+      await prepareDraft.focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await emailLink.count(), 0);
+      await form.locator("#inquiry-name").fill("Test local & Québec");
+      await form.locator("#inquiry-email").fill("test+local@example.invalid");
+      if (route === "/careers") await form.locator("#inquiry-role").selectOption({ index: 1 });
+      else {
+        await form.locator("#inquiry-city").fill("Montréal");
+        await form.locator("#inquiry-message").fill("Ligne 1\nA & B");
+      }
+      await prepareDraft.focus();
+      await page.keyboard.press("Enter");
+      await emailLink.waitFor();
+      await page.waitForFunction(() => document.activeElement?.getAttribute("href")?.startsWith("mailto:"));
+      const prepared = new URL(await emailLink.getAttribute("href"));
+      assert.equal(prepared.pathname, "nutrishake.ca@gmail.com");
+      assert.ok(prepared.searchParams.get("body").includes("Test local & Québec"));
+      assert.ok(prepared.searchParams.get("body").includes("test+local@example.invalid"));
+      if (route === "/franchise") assert.ok(prepared.searchParams.get("body").includes("A & B"));
+      await form.locator("#inquiry-name").fill("Correction");
+      assert.equal(await emailLink.count(), 0);
+      assert.equal(await form.locator("#inquiry-email").inputValue(), "test+local@example.invalid");
+    }
+    await page.goto(origin + "/connect");
+    assert.equal(await page.locator("main form").count(), 0);
+    assert.ok(await page.locator('main a[href="/offers"]').count());
+    assert.doesNotMatch(await page.locator("main").innerText(), /\b(null|undefined|NaN)\b/i);
+    for (const [slug, uber, door] of [
+      ["ndg", "WPKg3anaWiehMNhYpS4Y-Q", 1],
+      ["saint-leonard", "jApp7hZnWqeo5n_bcHCV2g", 0],
+    ]) {
+      await page.goto(origin + "/locations/" + slug);
+      await page.waitForFunction(() => document.documentElement.lang === "fr-CA");
+      assert.ok((await page.locator("main [data-weekly-hours]").innerText()).includes("11 h"));
+      assert.equal(await page.locator('main a[href*="ubereats.com"][href$="' + uber + '"]').count(), 1);
+      assert.equal(await page.locator('main a[href*="doordash.com"]').count(), door);
+      if (!door) assert.equal(await page.locator('footer a[href*="doordash.com"]').count(), 0);
+    }
+    await page.evaluate(() => localStorage.setItem("ppp.session.v1", JSON.stringify({
+      selectedLocationId: "loc-saint-leonard", preferredLanguage: "es", lang: "es",
+    })));
+    for (const route of ["/order", "/checkout"]) {
+      await page.goto(origin + route);
+      await page.locator("main[data-direct-unavailable]").waitFor();
+      await page.waitForFunction(() => document.documentElement.lang === "es");
+      assert.ok(await page.locator('main a[href="/locations/saint-leonard"]').count());
+      assert.ok((await page.locator("main").innerText()).includes("5839"));
+    }
+    await page.goto(origin + "/order");
+    await page.locator("main[data-direct-unavailable] button").click();
+    await page.locator("main[data-direct-unavailable]").waitFor({ state: "detached" });
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("ppp.session.v1")).selectedLocationId), "loc-ndg-somerled");
+    console.log("Verified keyboard access, draft forms, storefront links and explicit kitchen change at width " + viewport.width);
     await context.close();
   }
 } finally {

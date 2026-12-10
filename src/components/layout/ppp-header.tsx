@@ -17,7 +17,7 @@ const navItems: Array<{ key: TranslationKey; href: string }> = [
   { key: "navigation.deals", href: "/offers" },
   { key: "navigation.rewards", href: "/rewards" },
   { key: "navigation.locations", href: "/locations" },
-  { key: "navigation.franchise", href: "#franchise" },
+  { key: "navigation.franchise", href: "/franchise" },
   { key: "navigation.aroundTheWeb", href: "/around-the-web" },
 ];
 
@@ -34,9 +34,9 @@ const mobileLinks: Array<{ key: TranslationKey; href: string }> = [
   { key: "navigation.deals", href: "/offers" },
   { key: "navigation.rewards", href: "/rewards" },
   { key: "navigation.locations", href: "/locations" },
-  { key: "navigation.careers", href: "#franchise" },
-  { key: "navigation.franchise", href: "#franchise" },
-  { key: "navigation.contact", href: "#locations" },
+  { key: "navigation.careers", href: "/careers" },
+  { key: "navigation.franchise", href: "/franchise" },
+  { key: "navigation.contact", href: "/contact" },
   { key: "navigation.aroundTheWeb", href: "/around-the-web" },
 ];
 
@@ -48,9 +48,9 @@ export function PPPHeader() {
   const brand = useBrand();
   const isPPP = brand.id === "nutrishake";
   const { lang } = usePPP();
-  const orderingChannels = useOrderingChannels(lang);
+  const orderingChannels = useOrderingChannels(lang, location.slug);
   const kitchenLabel = isPPP
-    ? "NDG"
+    ? location.neighborhood
     : brand.kitchens.map((k) => KITCHENS[k.kitchen].labelFr).join(" · ");
 
   useEffect(() => {
@@ -76,10 +76,7 @@ export function PPPHeader() {
               <ChevronDown className="h-3 w-3" />
             </button>
           ) : (
-            <a
-              href="/#a-propos"
-              className="flex items-center gap-1.5 hover:text-foreground focus-ppp"
-            >
+            <a href="/about" className="flex items-center gap-1.5 hover:text-foreground focus-ppp">
               <MapPin className="h-3 w-3 text-primary" />
               {kitchenLabel}
             </a>
@@ -266,7 +263,7 @@ export function PPPHeader() {
               </li>
             ))}
           </ul>
-          {isPPP && (
+          {isPPP && pppSocials.length > 0 && (
             <p className="mt-5 text-[0.6rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
               {t("Follow", "Suivre", "Síguenos")}
             </p>

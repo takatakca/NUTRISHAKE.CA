@@ -47,3 +47,9 @@ La branche de travail reprend main be5f84b3 comme second parent. Les notes du 9 
 - Paiements. La note antérieure sur la mémoire seule ne décrit pas le parcours Clover de production. Dans src/lib/integration/providers/clover/webhook.ts, le chemin durable traite le reçu avec PostgreSQL. En production sans stockage durable, la réponse est HTTP 503. Le registre en mémoire sert de repli hors production.
 - Le 10 décembre, les deux hôtes du domaine servent encore le même HTML d’attente. La refonte n’est pas certifiée en production. Aucune commande réelle, aucun paiement ni envoi externe. Avis de clôture NON ENVOYÉ.
 - Tests supplémentaires en cours sur la branche. Trois notifications Clover simultanées suivies d’une rediffusion sont simulées. Pour Interac, le correctif met en attente un avis de règlement BMO dont le montant est absent, incohérent, non entier en cents ou exprimé dans une devise autre que CAD. Le fonctionnement réel reste à certifier.
+
+### Liens et formulaires de la refonte, 10 décembre 2026
+
+- NS-15. Aucune délégation Android pour la version candidate tant que Matt ne confirme pas le nom de paquet et les empreintes de signature. Le fichier public répond avec la liste vide. L’ancienne déclaration est conservée à l’identique dans docs/android/assetlinks.pending.json, hors des ressources servies. Ne la restaurer que si elle est autorisée pour nutrishake.ca.
+- NS-07 et NS-08 restent ouverts. Les formulaires Carrières et Franchise préparent un courriel local et laissent l’utilisateur ouvrir le brouillon. Le bas de page renvoie aux documents existants de confidentialité et de suppression, dont la validation reste à faire. Aucun nouvel abonnement ni envoi automatique.
+- Les deux cuisines conservent leur horaire configuré. Les pages de détail utilisent le même composant que l’accueil. Un restaurant actif sans commande directe propose ses options locales. La page publique actuelle n’a pas été modifiée.

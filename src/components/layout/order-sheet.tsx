@@ -2,7 +2,8 @@ import { useState } from "react";
 import { ArrowUpRight, Bike, MapPin, Phone, ShoppingBag, Sparkles, X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { DeliveryAddressSheet } from "@/components/order/delivery-address-sheet";
-import { usePPP, useSelectedLocation } from "@/context/ppp-store";
+import { canOrder } from "@/config/locations";
+import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { orderChannels } from "@/lib/channels";
 import { useBrand, useOrderingChannels } from "@/context/brand";
 import { brandPhone } from "@/config/brands";
@@ -18,7 +19,9 @@ export function OrderSheet() {
     usePPP();
   const brand = useBrand();
   // Nutrition Shake's own store links on nutrishake.ca; the brand's live store pages on a franchise domain.
-  const orderingChannels = useOrderingChannels(lang);
+  const store = useSelectedRestaurantLocation();
+  const { setSelectedLocationId } = usePPP();
+  const orderingChannels = useOrderingChannels(lang, store.slug);
   const location = useSelectedLocation();
   const navigate = useNavigate();
   const [addressOpen, setAddressOpen] = useState(false);
@@ -32,6 +35,8 @@ export function OrderSheet() {
     brand.id === "nutrishake" ? pppPhone : { ...pppPhone, href: `tel:${brandPhone(brand).e164}` };
 
   const beginDirect = () => {
+    if (!canOrder(store)) return;
+    setSelectedLocationId(store.id);
     const result = startOrder({ locationId, mode, channel: "direct" });
     if (result.status === "needs-location") {
       closeOrderSheet();
@@ -47,7 +52,7 @@ export function OrderSheet() {
       <div
         role="dialog"
         aria-label={t("Order your way", "Commandez à votre façon")}
-        className="w-full max-w-xl border border-border bg-card promo-in"
+        className="max-h-[90dvh] overflow-y-auto w-full max-w-xl border border-border bg-card promo-in"
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 className="font-display text-2xl uppercase leading-none">
@@ -63,92 +68,105 @@ export function OrderSheet() {
         </div>
 
         <div className="px-5 py-5">
-          <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-            {t(
-              "How would you like your order?",
-              "Comment voulez-vous votre commande ?",
-              "¿Cómo quieres tu pedido?",
-            )}
+          <p className="mb-3 text-sm">
+            {store.neighborhood} · {store.address}
           </p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {(["pickup", "delivery"] as const).map((m) => (
-              <button
-                key={m}
-                onClick={() => {
-                  setMode(m);
-                  if (m === "delivery") setAddressOpen(true);
-                }}
-                aria-pressed={mode === m}
-                className={`lift-btn flex flex-col items-start gap-2 border p-4 text-left focus-ppp ${
-                  mode === m ? "border-primary" : "border-border"
-                }`}
-              >
-                {m === "pickup" ? (
-                  <ShoppingBag className="h-5 w-5 text-primary" />
-                ) : (
-                  <Bike className="h-5 w-5 text-primary" />
+          {canOrder(store) && (
+            <>
+              <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
+                {t(
+                  "How would you like your order?",
+                  "Comment voulez-vous votre commande ?",
+                  "¿Cómo quieres tu pedido?",
                 )}
-                <span className="font-display text-xl uppercase leading-none">
-                  {m === "pickup"
-                    ? t("Pickup", "Cueillette", "Para recoger")
-                    : t("Delivery", "Livraison", "Entrega")}
-                </span>
-                <span className="text-[0.65rem] leading-snug text-muted-foreground">
-                  {m === "pickup"
-                    ? t(
-                        "Pick it up at the counter.",
-                        "Ramassez au comptoir.",
-                        "Recoge en el mostrador.",
-                      )
-                    : t(
-                        "Brought to your door.",
-                        "Livrée à votre porte.",
-                        "La llevamos a tu puerta.",
-                      )}
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {(["pickup", "delivery"] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => {
+                      setMode(m);
+                      if (m === "delivery") setAddressOpen(true);
+                    }}
+                    aria-pressed={mode === m}
+                    className={`lift-btn flex flex-col items-start gap-2 border p-4 text-left focus-ppp ${
+                      mode === m ? "border-primary" : "border-border"
+                    }`}
+                  >
+                    {m === "pickup" ? (
+                      <ShoppingBag className="h-5 w-5 text-primary" />
+                    ) : (
+                      <Bike className="h-5 w-5 text-primary" />
+                    )}
+                    <span className="font-display text-xl uppercase leading-none">
+                      {m === "pickup"
+                        ? t("Pickup", "Cueillette", "Para recoger")
+                        : t("Delivery", "Livraison", "Entrega")}
+                    </span>
+                    <span className="text-[0.65rem] leading-snug text-muted-foreground">
+                      {m === "pickup"
+                        ? t(
+                            "Pick it up at the counter.",
+                            "Ramassez au comptoir.",
+                            "Recoge en el mostrador.",
+                          )
+                        : t(
+                            "Brought to your door.",
+                            "Livrée à votre porte.",
+                            "La llevamos a tu puerta.",
+                          )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() =>
+                  mode === "delivery"
+                    ? setAddressOpen(true)
+                    : (closeOrderSheet(), openLocationSheet())
+                }
+                className="mt-2 flex w-full items-center gap-2 border border-dashed border-border px-4 py-2.5 text-left text-[0.62rem] font-bold uppercase tracking-widest text-muted-foreground focus-ppp"
+              >
+                <MapPin className="h-3.5 w-3.5 text-primary" />
+                <span className="truncate">
+                  {mode === "delivery"
+                    ? address
+                      ? `${t("Delivering to", "Livraison à", "Entrega a")} · ${address}`
+                      : t("Add a delivery address", "Ajouter une adresse", "Añadir una dirección")
+                    : (location?.name ??
+                      t("Choose a location", "Choisir un emplacement", "Elegir un local"))}
                 </span>
               </button>
-            ))}
-          </div>
 
-          <button
-            onClick={() => (mode === "delivery" ? setAddressOpen(true) : openLocationSheet())}
-            className="mt-2 flex w-full items-center gap-2 border border-dashed border-border px-4 py-2.5 text-left text-[0.62rem] font-bold uppercase tracking-widest text-muted-foreground focus-ppp"
-          >
-            <MapPin className="h-3.5 w-3.5 text-primary" />
-            <span className="truncate">
-              {mode === "delivery"
-                ? address
-                  ? `${t("Delivering to", "Livraison à", "Entrega a")} · ${address}`
-                  : t("Add a delivery address", "Ajouter une adresse", "Añadir una dirección")
-                : (location?.name ??
-                  t("Choose a location", "Choisir un emplacement", "Elegir un local"))}
-            </span>
-          </button>
-
-          <button
-            onClick={beginDirect}
-            className="mt-4 flex w-full items-center justify-between bg-primary px-5 py-4 text-left focus-ppp"
-            style={{ boxShadow: "var(--shadow-glow)" }}
-          >
-            <span>
-              <span className="block font-display text-2xl uppercase leading-none text-primary-foreground">
-                {t("Order direct with Nutrition Shake", "Commander direct avec Nutrition Shake")}
-              </span>
-              <span className="mt-1 block text-xs uppercase tracking-widest text-primary-foreground/80">
-                {t("Best price · earn points", "Meilleur prix · gagnez des points")}
-              </span>
-            </span>
-            <Sparkles className="h-5 w-5 shrink-0 text-primary-foreground" />
-          </button>
-          {direct?.href === null && (
-            <p className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
-              {t(
-                "Direct checkout opens in the Nutrition Shake menu below.",
-                "La commande directe s'ouvre dans le menu Nutrition Shake ci-dessous.",
+              <button
+                onClick={beginDirect}
+                className="mt-4 flex w-full items-center justify-between bg-primary px-5 py-4 text-left focus-ppp"
+                style={{ boxShadow: "var(--shadow-glow)" }}
+              >
+                <span>
+                  <span className="block font-display text-2xl uppercase leading-none text-primary-foreground">
+                    {t(
+                      "Order direct with Nutrition Shake",
+                      "Commander direct avec Nutrition Shake",
+                    )}
+                  </span>
+                  <span className="mt-1 block text-xs uppercase tracking-widest text-primary-foreground/80">
+                    {store.address}
+                  </span>
+                </span>
+                <Sparkles className="h-5 w-5 shrink-0 text-primary-foreground" />
+              </button>
+              {direct?.href === null && (
+                <p className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
+                  {t(
+                    "Direct checkout opens in the Nutrition Shake menu below.",
+                    "La commande directe s'ouvre dans le menu Nutrition Shake ci-dessous.",
+                  )}
+                </p>
               )}
-            </p>
+            </>
           )}
-
           {phone?.href && (
             <a
               href={phone.href}
