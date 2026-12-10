@@ -57,7 +57,13 @@ try {
     await skip.focus();
     await page.keyboard.press("Enter");
     assert.equal(await page.evaluate(() => document.activeElement?.tagName), "MAIN");
-    for (const href of ["/franchise", "/careers", "/contact", "/privacy.html", "/data-deletion.html"]) {
+    for (const href of [
+      "/franchise",
+      "/careers",
+      "/contact",
+      "/privacy.html",
+      "/data-deletion.html",
+    ]) {
       assert.ok(await page.locator('footer a[href="' + href + '"]').count(), "Missing " + href);
     }
     assert.equal(await page.locator("footer form").count(), 0);
@@ -89,7 +95,9 @@ try {
       await prepareDraft.focus();
       await page.keyboard.press("Enter");
       await emailLink.waitFor();
-      await page.waitForFunction(() => document.activeElement?.getAttribute("href")?.startsWith("mailto:"));
+      await page.waitForFunction(() =>
+        document.activeElement?.getAttribute("href")?.startsWith("mailto:"),
+      );
       const prepared = new URL(await emailLink.getAttribute("href"));
       assert.equal(prepared.pathname, "nutrishake.ca@gmail.com");
       assert.ok(prepared.searchParams.get("body").includes("Test local & Québec"));
@@ -110,13 +118,23 @@ try {
       await page.goto(origin + "/locations/" + slug);
       await page.waitForFunction(() => document.documentElement.lang === "fr-CA");
       assert.ok((await page.locator("main [data-weekly-hours]").innerText()).includes("11 h"));
-      assert.equal(await page.locator('main a[href*="ubereats.com"][href$="' + uber + '"]').count(), 1);
+      assert.equal(
+        await page.locator('main a[href*="ubereats.com"][href$="' + uber + '"]').count(),
+        1,
+      );
       assert.equal(await page.locator('main a[href*="doordash.com"]').count(), door);
       if (!door) assert.equal(await page.locator('footer a[href*="doordash.com"]').count(), 0);
     }
-    await page.evaluate(() => localStorage.setItem("ppp.session.v1", JSON.stringify({
-      selectedLocationId: "loc-saint-leonard", preferredLanguage: "es", lang: "es",
-    })));
+    await page.evaluate(() =>
+      localStorage.setItem(
+        "ppp.session.v1",
+        JSON.stringify({
+          selectedLocationId: "loc-saint-leonard",
+          preferredLanguage: "es",
+          lang: "es",
+        }),
+      ),
+    );
     for (const route of ["/order", "/checkout"]) {
       await page.goto(origin + route);
       await page.locator("main[data-direct-unavailable]").waitFor();
@@ -127,8 +145,16 @@ try {
     await page.goto(origin + "/order");
     await page.locator("main[data-direct-unavailable] button").click();
     await page.locator("main[data-direct-unavailable]").waitFor({ state: "detached" });
-    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("ppp.session.v1")).selectedLocationId), "loc-ndg-somerled");
-    console.log("Verified keyboard access, draft forms, storefront links and explicit kitchen change at width " + viewport.width);
+    assert.equal(
+      await page.evaluate(
+        () => JSON.parse(localStorage.getItem("ppp.session.v1")).selectedLocationId,
+      ),
+      "loc-ndg-somerled",
+    );
+    console.log(
+      "Verified keyboard access, draft forms, storefront links and explicit kitchen change at width " +
+        viewport.width,
+    );
     await context.close();
   }
 } finally {
