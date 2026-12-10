@@ -34,3 +34,6 @@ Le site est maintenant une **copie conforme du code de pppmtl.com** (TanStack St
 - `bun run typecheck` 0 erreur ; `bun run lint` 0 erreur ; `bun run test` 282 réussis, 14 ignorés ; `bun run build` OK.
 - Serveur de production lancé localement : accueil, menu, /offers, /rewards, /order, /contact, /about, /locations(/ndg, /saint-leonard), /support, /careers, /franchise, /gift-cards, /around-the-web, /llms.txt, /sitemap.xml répondent 200 ; aucun « PPP », pizza, poutine, boisson, O'Crêpe, 6284 dans le texte visible ; téléphone (450) 999-4999 partout.
 - Tests ajoutés : adresses, heures 11 h–23 h, téléphone, « breuvage » jamais « boisson », aucune trace d'une autre marque.
+
+## Mise à jour 2026-12-10
+CI vert (2 jobs) sur la PR #3. Liste exacte des blocages Matt : voir docs/NOTES-2026-12-10.md. Site public non déployé.
