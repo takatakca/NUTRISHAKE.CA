@@ -4,6 +4,7 @@ import type { MenuItem } from "@/data/menu";
 import { usePPP } from "@/context/ppp-store";
 import { MenuImage } from "@/components/menu/menu-item-image";
 import type { LineSelections } from "@/lib/cart";
+import { localizedDescription, localizedName } from "@/lib/search";
 import { menuRepository } from "@/lib/menu-repository";
 import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
 import {
@@ -65,8 +66,8 @@ export function ItemSheet({
   );
 
   if (!item) return null;
-  const name = lang === "fr" ? item.nameFr : item.nameEn;
-  const description = lang === "fr" ? item.descriptionFr : item.descriptionEn;
+  const name = localizedName(item, lang);
+  const description = localizedDescription(item, lang);
 
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-background/85 backdrop-blur-sm sm:items-center">
@@ -237,13 +238,13 @@ export function ItemSheet({
                       >
                         <MenuImage
                           src={p.image}
-                          alt={lang === "fr" ? p.nameFr : p.nameEn}
+                          alt={localizedName(p, lang)}
                           variant="hero"
                           className="h-20 w-full"
                         />
                         <span className="block px-2 py-2">
                           <span className="line-clamp-2 block font-display text-sm uppercase leading-tight">
-                            {lang === "fr" ? p.nameFr : p.nameEn}
+                            {localizedName(p, lang)}
                           </span>
                           <span className="mt-1 block font-display text-sm leading-none text-accent">
                             {p.price !== null

@@ -64,3 +64,18 @@ La branche de travail reprend main be5f84b3 comme second parent. Les notes du 9 
 - Le code Clover exige un stockage PostgreSQL durable en production et retourne 503 s'il n'est pas configuré. La mémoire est sandbox-only; aucune preuve d'une DB de production connectée.
 - Drive inaccessible sur ce compte Free. Pas de synchronisation Drive.
 - Aucun secret de production, paiement, achat, commande, fusion, déploiement ou email. État : non finalisé.
+
+## Relance du 10 décembre 2026 — 18 h 50 HNE
+- Note probante de cadrage ajoutée : docs/SCOPE-CLARIFICATION-2026-12-10.md (aussi présente sur la branche PR). Les sources identifient une franchise restaurant; elles ne démontrent aucun produit retail emballé avec SKU/GTIN, NFP fabricant, formule, ingrédients complets ou allergènes.
+- PR #3 demeure open, draft=true, merged=false, head 98c550ba3b53ffb1247b7ca1e4bf7985fb01edc2, base be5f84b3e20e1baa56550b508a5649442ff9656f. Les runs PR 48675643786 et 48675636766 sur le head précédent 826a997 sont verts sur les tests, lint, typecheck, build, contrôles navigateur de formulaire et PostgreSQL; la documentation ajoutée au head 98c550b a déclenché deux nouvelles runs encore en file au dernier contrôle.
+- https://nutrishake.ca/ vérifié à 18 h 49 HNE : la page racine affiche encore « Notre nouveau site arrive bientôt » et le lien ON2GO. La refonte PR n'est pas démontrée en production. Les chemins /healthz, /menu/, /robots.txt ne sont pas accessibles via le lecteur web courant; les erreurs du lecteur ne sont pas assimilées à des codes HTTP.
+- Le ticket Contabo 16240531435 est documenté fermé le 2026-11-06 faute de réponse après confirmation réseau le 2026-11-03. Le statut de l'application Coolify, l'association DNS/host, la branche/SHA déployée et la restauration restent à identifier directement par un accès autorisé.
+- Correction sécurité : le code Clover exige PostgreSQL durable pour le chemin de paiement en production et retourne 503 si DATABASE_URL manque; la mémoire est réservée au sandbox. Aucune DB de production n'a été testée ou certifiée.
+- Arbitrages Matt nécessaires : 10 vs 16 vs 198 entrées de menu, Hochelaga vs 2 cuisines, heures et prix pickup. NS-16 (recettes/portions/ingrédients/allergènes par plat) reste à obtenir. Ne rien inventer.
+- Drive indisponible sur le compte Free; pas de synchronisation Drive. Aucun paiement, achat, commande, fusion, déploiement ou courriel de fin. Statut global non finalisé.
+
+### NS-17 — Prix de trois tacos aux haricots noirs, 10 décembre 2026
+
+Le [catalogue maître v3](https://docs.google.com/document/d/1ge1qSMsteDoOkhwZL5BKeH34U7-dCFww/edit?usp=drivesdk&ouid=108479586114715400999&rtpof=true&sd=true) et reference/static-v3/data/catalogue.json donnent 3,89 $ pour un taco, 9,67 $ pour trois en succursale et 11,60 $ pour trois sur les plateformes. Le fichier src/data/clover/inventory.snapshot.json, extrait du 29 octobre, affiche 3,89 $ plus 7,50 $ pour trois, soit 11,39 $ et un écart de 1,72 $ au comptoir. Vérifier dans le compte marchand actuel l’article 9VT50FXQ4RFA6, le groupe N3C7C0C4376MM et le choix KCT7TDAPGYYB4. Aucun prix Clover n’a été modifié.
+
+Le filtre commun au navigateur et au calcul serveur écarte ce choix si son total de base diffère de 967 cents. Il ne réécrit aucun montant. Le taco à l’unité et les autres produits conservent leurs options. Un ancien panier contenant le choix en écart doit être refusé. Vérifier le tarif direct avec Matt, puis actualiser l’extrait Clover et les tests avant réouverture du format. Les deux autres ensembles de variantes contrôlés concordent avec le prix en succursale du catalogue, soit cinq grandes salades et le sous-marin de 14 pouces. Les dix prix de base correspondent également.

@@ -52,7 +52,16 @@ export function siteGroupsFor(inventory: CloverInventory, cloverItemId: string):
     const g = byId.get(id);
     if (!g || SUGGESTED.test(g.name)) return [];
     const choices = g.modifiers
-      .filter((m) => m.available)
+      .filter((m) => {
+        if (!m.available) return false;
+        // NS-17: the v3 counter price for three black bean tacos is 967 cents.
+        // Do not alter Clover prices or affect other tacos sharing the NOMBRE group.
+        // This function also runs on the freshly fetched inventory at checkout.
+        const blackBeanPack =
+          item.id === "9VT50FXQ4RFA6" &&
+          (m.id === "KCT7TDAPGYYB4" || (g.id === "N3C7C0C4376MM" && m.slug === "3-tacos"));
+        return !blackBeanPack || item.price + m.price === 967;
+      })
       .map((m) => ({
         id: m.slug,
         labelFr: displayName(m.name),

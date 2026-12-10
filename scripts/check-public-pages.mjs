@@ -71,3 +71,19 @@ for (const path of ["/privacy.html", "/data-deletion.html"]) {
 }
 assert.deepEqual(await (await read("/.well-known/assetlinks.json")).json(), []);
 console.log("Verified privacy and data deletion pages and absence of unapproved Android links.");
+
+const menu = await (await read("/menu")).text();
+const productPhotos = new Set(
+  [...menu.matchAll(/\/menu\/clover\/([A-Z0-9]{13})-(?:400|1200)\.webp/g)].map((m) => m[1]),
+);
+assert.equal(productPhotos.size, 10, "Expected ten distinct product photos on the menu");
+for (const id of productPhotos) {
+  for (const size of [400, 1200]) {
+    const response = await read("/menu/clover/" + id + "-" + size + ".webp");
+    assert.match(response.headers.get("content-type") ?? "", /^image\/webp/);
+    const image = Buffer.from(await response.arrayBuffer());
+    assert.equal(image.toString("ascii", 0, 4), "RIFF");
+    assert.equal(image.toString("ascii", 8, 12), "WEBP");
+  }
+}
+console.log("Verified 10 distinct menu photos and both WebP assets for each product.");

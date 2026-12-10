@@ -4,6 +4,7 @@ import { pppBusiness } from "@/config/business";
 import { externalPresence } from "@/config/external-presence";
 import { generatedCategories, generatedItems } from "@/data/catalog.generated";
 import { mostOrderedItemIds } from "@/data/collections.generated";
+import { dishCopy } from "@/data/brand-copy";
 import { withClover } from "@/data/clover/overlay";
 import type { ModifierChoice, ModifierGroup } from "@/data/catalog-types";
 
@@ -123,11 +124,7 @@ export const categories: MenuCategory[] = generatedCategories
   .filter((c) => brandCategoryIds.has(c.id))
   .map((c) => ({ ...c }));
 
-/**
- * 175 published NDG items across 17 categories, generated from the restaurant's
- * live ordering menu. Facts (names, prices, promos, option groups) are real;
- * customer-facing wording is Nutrition Shake's own.
- */
+/** Only the brand's configured items are offered, even when the shared catalog is larger. */
 const popularSet = new Set(mostOrderedItemIds);
 
 /**
@@ -138,6 +135,7 @@ export const menuItems: MenuItem[] = brandItems.map((generated) => {
   const i = withClover(generated);
   return {
     ...i,
+    ...dishCopy[i.id],
     badges: [
       ...(popularSet.has(i.id) ? (["popular"] as const) : []),
       ...(i.compareAtPrice ? (["deal"] as const) : []),
