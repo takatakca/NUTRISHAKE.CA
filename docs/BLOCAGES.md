@@ -55,3 +55,13 @@ Dépôt lu, catalogue v3 converti (198 fiches, 19 catégories, vérifié), site 
 - Sécurité : anneau anti-rejeu webhook process-local dans `src/lib/integration/core/webhook-security.ts`; l'idempotence durable transactionnelle reste requise avant paiement LIVE. `assetlinks.json` pointe `com.pppmtl.montrealhub`, package à confirmer.
 - Aucun secret de production, aucune connexion DB/SMTP/Clover LIVE, aucun test de transaction réelle, aucune restauration/rollback certifiés. Pas de fusion ni de déploiement.
 - Statut : **EN COURS — NON FINALISÉ**.
+
+
+## Relance du 10 décembre 2026 — 18 h 50 HNE
+- Note probante de cadrage ajoutée : docs/SCOPE-CLARIFICATION-2026-12-10.md (aussi présente sur la branche PR). Les sources identifient une franchise restaurant; elles ne démontrent aucun produit retail emballé avec SKU/GTIN, NFP fabricant, formule, ingrédients complets ou allergènes.
+- PR #3 demeure open, draft=true, merged=false, head 98c550ba3b53ffb1247b7ca1e4bf7985fb01edc2, base be5f84b3e20e1baa56550b508a5649442ff9656f. Les runs PR 48675643786 et 48675636766 sur le head précédent 826a997 sont verts sur les tests, lint, typecheck, build, contrôles navigateur de formulaire et PostgreSQL; la documentation ajoutée au head 98c550b a déclenché deux nouvelles runs encore en file au dernier contrôle.
+- https://nutrishake.ca/ vérifié à 18 h 49 HNE : la page racine affiche encore « Notre nouveau site arrive bientôt » et le lien ON2GO. La refonte PR n'est pas démontrée en production. Les chemins /healthz, /menu/, /robots.txt ne sont pas accessibles via le lecteur web courant; les erreurs du lecteur ne sont pas assimilées à des codes HTTP.
+- Le ticket Contabo 16240531435 est documenté fermé le 2026-11-06 faute de réponse après confirmation réseau le 2026-11-03. Le statut de l'application Coolify, l'association DNS/host, la branche/SHA déployée et la restauration restent à identifier directement par un accès autorisé.
+- Correction sécurité : le code Clover exige PostgreSQL durable pour le chemin de paiement en production et retourne 503 si DATABASE_URL manque; la mémoire est réservée au sandbox. Aucune DB de production n'a été testée ou certifiée.
+- Arbitrages Matt nécessaires : 10 vs 16 vs 198 entrées de menu, Hochelaga vs 2 cuisines, heures et prix pickup. NS-16 (recettes/portions/ingrédients/allergènes par plat) reste à obtenir. Ne rien inventer.
+- Drive indisponible sur le compte Free; pas de synchronisation Drive. Aucun paiement, achat, commande, fusion, déploiement ou courriel de fin. Statut global non finalisé.
