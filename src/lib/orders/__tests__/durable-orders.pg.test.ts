@@ -24,7 +24,7 @@ import { resetOrderStoreForTests } from "../order-store.server";
 import { withPppTenantTransaction } from "../postgres-transactions.server";
 
 const databaseUrl = process.env["PPP_TEST_DATABASE_URL"];
-const PITA = "pita-wrap-mixte-shish-taouk-shawarma";
+const PITA = "salade-poulet";
 
 function pitaCombo() {
   const groups = menuItems.find((i) => i.id === PITA)!.modifierGroups!;
@@ -32,9 +32,9 @@ function pitaCombo() {
   const pick = (label: RegExp, choice: RegExp) =>
     group(label).choices.find((c) => choice.test(c.labelFr))!.id;
   let s = defaultSelections(groups);
-  s = toggleChoice(s, group(/^Choix pita/), pick(/^Choix pita/, /^pita$/i));
-  s = toggleChoice(s, group(/^Sauce incluse/), pick(/^Sauce incluse/, /ail/i));
-  s = toggleChoice(s, group(/^Trio/), pick(/^Trio/, /^petite frite \+ pepsi$/i));
+  s = toggleChoice(s, group(/^Format salade/), pick(/^Format salade/, /^petite$/i));
+  s = toggleChoice(s, group(/^Sauce incluse/), pick(/^Sauce incluse/, /^césar$/i));
+  s = toggleChoice(s, group(/^Duo/), pick(/^Duo/, /^pepsi$/i));
   return s;
 }
 
