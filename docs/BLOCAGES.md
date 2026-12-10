@@ -43,3 +43,15 @@ Dépôt lu, catalogue v3 converti (198 fiches, 19 catégories, vérifié), site 
 - La correction de `#site-help` mobile est validée par CI main run `48656704262` : **SUCCESS**, y compris Browser journey checks desktop et mobile (390×844). Build, tests, syntaxe, smoke HTTP isolé et PostgreSQL TLS isolé réussis.
 - La page publique `https://nutrishake.ca/` consultée aujourd'hui présente toujours un site « nouveau site bientôt » et le lien ON2GO; pas de déploiement du nouveau site.
 - Statut global inchangé : EN COURS — NON FINALISÉ, car PR #3 non fusionnée, données nutritionnelles absentes, conflits opérationnels et déploiement/production non vérifiés.
+
+
+## Audit de finalisation — 2026-12-10 17:21 EST
+- `main` commit observé `91d82782ec56acb09995d67147d6be3e7f5f29db` : CI run `48658653863` verte, y compris Browser journey desktop/mobile, build, tests et PostgreSQL TLS isolé.
+- PR #3 `feat/clone-pppmtl` : tête observée `fd5ae095667d29dccfe505f2f61340da8b22c90c`, toujours brouillon/non fusionnée; CI run `48660178679` verte sur les deux jobs.
+- Domaine `https://nutrishake.ca/` : HTTP 200 mais page d'attente « Notre nouveau site arrive bientôt », `noindex, follow`, renvoi ON2GO. Aucun SHA LIVE confirmé.
+- Coolify/Contabo : app liée au domaine, branche, SHA déployé, état du ticket `16240531435`, backup et rollback restent non confirmés. Blocage de déploiement non levé.
+- Benchmark 10 décembre : Mandy's (salade personnalisée Uber Eats 10 $, bol protéiné 21 $, signatures 16–25 $); concurrence locale visible : Green Glow, SmoothiesGo, Lucy's Salad Bar, Mandy's Westmount et HEAL Wellness. Différenciation possible : salades protéinées abordables et disponibilité tardive seulement après arbitrage des heures. Voir la relève `docs/REPRISE-2026-12-10.md`.
+- À ne pas publier avant décision/source : heures (11 h–23 h dans COMPANY-INFORMATION v3 vs 16 h–3 h sur la page de marque NDG), périmètre emplacements, 10 produits de marque vs 198 fiches catalogue générique, règle de cueillette, six boissons candidates et prix, social/Google, juridique, photos et données NS-16.
+- Sécurité : anneau anti-rejeu webhook process-local dans `src/lib/integration/core/webhook-security.ts`; l'idempotence durable transactionnelle reste requise avant paiement LIVE. `assetlinks.json` pointe `com.pppmtl.montrealhub`, package à confirmer.
+- Aucun secret de production, aucune connexion DB/SMTP/Clover LIVE, aucun test de transaction réelle, aucune restauration/rollback certifiés. Pas de fusion ni de déploiement.
+- Statut : **EN COURS — NON FINALISÉ**.
