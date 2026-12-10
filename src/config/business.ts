@@ -62,6 +62,7 @@ export const pppBusiness = {
   aiOrderPhone: null as { display: string; e164: string; href: string } | null,
 
   website: "https://nutrishake.ca/",
+  email: "nutrishake.ca@gmail.com",
 
   /** Google profile of the NDG kitchen: not confirmed yet (null, never borrowed from another brand). */
   google: {

@@ -22,7 +22,7 @@ export function GiftCardBlock() {
           </h2>
           <p className="mt-2 max-w-md text-sm text-muted-foreground">
             {t(
-              "Protein salads and breuvages on Somerled — the easiest gift in NDG.",
+              "Protein salads and drinks on Somerled — the easiest gift in NDG.",
               "Salades protéinées et breuvages sur Somerled — le cadeau le plus simple dans NDG.",
             )}
           </p>

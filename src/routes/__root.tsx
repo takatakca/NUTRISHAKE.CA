@@ -113,7 +113,7 @@ function pppHead() {
       {
         name: "description",
         content:
-          "Order Nutrition Shake (Notre-Dame-de-Grâce) for pickup or delivery. Protein salads, a vegetarian sub, tacos and breuvages, Nutrition Shake Rewards and gift cards.",
+          "Order Nutrition Shake (Notre-Dame-de-Grâce) for pickup or delivery. Protein salads, a vegetarian sub, tacos and drinks, Nutrition Shake Rewards and gift cards.",
       },
       { name: "author", content: "Nutrition Shake" },
       { property: "og:title", content: "Nutrition Shake NDG | Salades protéinées & breuvages" },

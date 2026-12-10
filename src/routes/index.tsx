@@ -49,7 +49,7 @@ function pppHomeHead() {
       {
         name: "description",
         content:
-          "Order pickup or delivery from Nutrition Shake in Notre-Dame-de-Grâce, 6280 Av. Somerled. Protein salads, a vegetarian sub, tacos and breuvages.",
+          "Order pickup or delivery from Nutrition Shake in Notre-Dame-de-Grâce, 6280 Av. Somerled. Protein salads, a vegetarian sub, tacos and drinks.",
       },
       { property: "og:title", content: "Nutrition Shake NDG | Salades protéinées · Breuvages" },
       {

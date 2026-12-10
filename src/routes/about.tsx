@@ -28,7 +28,7 @@ import { externalPresence } from "@/config/external-presence";
 const TITLE_EN = "Our Story | Nutrition Shake";
 const TITLE_FR = "Notre histoire | Nutrition Shake";
 const DESC_EN =
-  "Nutrition Shake serves protein salads, vegetarian dishes and breuvages from two Montréal kitchens: Notre-Dame-de-Grâce and Saint-Léonard.";
+  "Nutrition Shake serves protein salads, vegetarian dishes and drinks from two Montréal kitchens: Notre-Dame-de-Grâce and Saint-Léonard.";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -124,7 +124,7 @@ function AboutPage() {
               <Reveal delay={180}>
                 <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
                   {t(
-                    "Protein salads, vegetarian dishes and breuvages made for the neighbourhood, cooked in Notre-Dame-de-Grâce and Saint-Léonard.",
+                    "Protein salads, vegetarian dishes and drinks made for the neighbourhood, cooked in Notre-Dame-de-Grâce and Saint-Léonard.",
                     "Salades protéinées, plats végétariens et breuvages faits pour le quartier, cuisinés à Notre-Dame-de-Grâce et à Saint-Léonard.",
                   )}
                 </p>
@@ -204,7 +204,7 @@ function AboutPage() {
               </h2>
               <p className="mt-3 max-w-md text-sm text-muted-foreground sm:text-base">
                 {t(
-                  "Protein salads, a vegetarian sub, black-bean tacos and breuvages — light meals for pickup or delivery, in one order.",
+                  "Protein salads, a vegetarian sub, black-bean tacos and drinks — light meals for pickup or delivery, in one order.",
                   "Salades protéinées, sous-marin végétarien, tacos aux haricots noirs et breuvages — des repas légers pour emporter ou en livraison, en une seule commande.",
                 )}
               </p>

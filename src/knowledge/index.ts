@@ -46,7 +46,7 @@ export const knowledgeFacts: KnowledgeFact[] = [
   {
     id: "menu-source",
     topic: "menu",
-    en: `The Nutrition Shake menu covers protein salads, a vegetarian sub, tacos, a salad trio and breuvages. Prices shown on this site are the ${pppBusiness.shortLocationName} menu prices.`,
+    en: `The Nutrition Shake menu covers protein salads, a vegetarian sub, tacos, a salad trio and drinks. Prices shown on this site are the ${pppBusiness.shortLocationName} menu prices.`,
     fr: `Le menu Nutrition Shake comprend salades protéinées, sous-marin végétarien, tacos, trio de salades et breuvages. Les prix affichés ici sont ceux du menu ${pppBusiness.shortLocationName}.`,
     es: `El menú de Nutrition Shake incluye ensaladas con proteína, un submarino vegetariano, tacos, un trío de ensaladas y bebidas. Los precios mostrados son los del menú de ${pppBusiness.shortLocationName}.`,
     href: "/menu",

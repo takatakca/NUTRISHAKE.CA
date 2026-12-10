@@ -42,7 +42,7 @@ export function StoryBand() {
           </h2>
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">
             {t(
-              "Protein salads, vegetarian dishes and breuvages, prepared in Notre-Dame-de-Grâce and Saint-Léonard and open every day from 11 am to 11 pm.",
+              "Protein salads, vegetarian dishes and drinks, prepared in Notre-Dame-de-Grâce and Saint-Léonard and open every day from 11 am to 11 pm.",
               "Salades protéinées, plats végétariens et breuvages, préparés à Notre-Dame-de-Grâce et à Saint-Léonard, ouverts tous les jours de 11 h à 23 h.",
             )}
           </p>

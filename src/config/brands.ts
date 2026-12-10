@@ -211,11 +211,11 @@ export const BRANDS: Brand[] = [
       "salade près de moi",
       "salade livraison ndg",
     ],
-    seoDish: { fr: "salades protéinées et breuvages", en: "protein salads and breuvages" },
+    seoDish: { fr: "salades protéinées et breuvages", en: "protein salads and drinks" },
     hook: { en: ["Craving", "something fresh?"], fr: ["Envie de", "fraîcheur ?"] },
     description: {
       fr: `Nutrition Shake prépare des repas légers et protéinés : salades au poulet, au steak, au gyros, César et maison, le duo de salades protéinées, un sous-marin végétarien, des tacos aux haricots noirs et des breuvages, ${KITCHENS_FR}.`,
-      en: `Nutrition Shake makes light, protein-rich meals: chicken, steak, gyros, Caesar and house salads, the two protein salads deal, a vegetarian sub, black bean tacos, plus breuvages, ${KITCHENS_EN}.`,
+      en: `Nutrition Shake makes light, protein-rich meals: chicken, steak, gyros, Caesar and house salads, the two protein salads deal, a vegetarian sub, black bean tacos, plus drinks, ${KITCHENS_EN}.`,
     },
     about: {
       fr: [
@@ -259,7 +259,7 @@ export const BRANDS: Brand[] = [
         {
           platform: "ubereats",
           uuid: "8c0a69ee-1667-5aa7-a8e6-7fdb707095da",
-          slug: "nutri-shake-hochelaga",
+          slug: "nutri-shake-saint-leonard",
           live: true,
         },
         {

@@ -7,6 +7,7 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
+import { pppBusiness } from "@/config/business";
 import { usePPP } from "@/context/ppp-store";
 import { locationSocial, restaurantLocations } from "@/config/locations";
 import { CallbackSheet } from "@/components/support/callback-sheet";
@@ -37,8 +38,6 @@ export const Route = createFileRoute("/contact")({
 type Topic = "location" | "general";
 type GeneralTopic = "brand" | "franchise" | "careers" | "press";
 
-/** Owner-supplied legacy support inbox — kept as a labeled fallback only. */
-const LEGACY_OWNER_EMAIL = "on2go.ca@gmail.com";
 
 function ContactPage() {
   const { t } = usePPP();
@@ -273,18 +272,12 @@ function ContactPage() {
                 </p>
 
                 <a
-                  href={`mailto:${LEGACY_OWNER_EMAIL}`}
+                  href={`mailto:${pppBusiness.email}`}
                   className="press-tap mt-4 inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
                 >
                   <Mail className="h-4 w-4" />
-                  {LEGACY_OWNER_EMAIL}
+                  {pppBusiness.email}
                 </a>
-                <p className="mt-2 text-[0.65rem] uppercase tracking-widest text-muted-foreground">
-                  {t(
-                    "Temporary inbox on file for Nutrition Shake — a dedicated Nutrition Shake email will replace it once confirmed.",
-                    "Boîte courriel temporaire au dossier pour Nutrition Shake — un courriel dédié Nutrition Shake la remplacera une fois confirmé.",
-                  )}
-                </p>
               </div>
             </div>
           )}

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/menu")({
       {
         name: "description",
         content:
-          "Browse every Nutrition Shake NDG category in one clean grid: protein salads, a salad trio, a vegetarian sub, tacos and breuvages.",
+          "Browse every Nutrition Shake NDG category in one clean grid: protein salads, a salad trio, a vegetarian sub, tacos and drinks.",
       },
       { property: "og:title", content: "Full Menu — Nutrition Shake NDG" },
       {

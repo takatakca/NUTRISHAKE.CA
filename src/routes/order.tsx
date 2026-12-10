@@ -33,7 +33,7 @@ export const Route = createFileRoute("/order")({
       {
         name: "description",
         content:
-          "Build your Nutrition Shake order from the Notre-Dame-de-Grâce menu: protein salads, a trio, a vegetarian sub, tacos and breuvages. Pickup or delivery from 6280 Av. Somerled.",
+          "Build your Nutrition Shake order from the Notre-Dame-de-Grâce menu: protein salads, a trio, a vegetarian sub, tacos and drinks. Pickup or delivery from 6280 Av. Somerled.",
       },
       { property: "og:title", content: "Order Online | Nutrition Shake NDG" },
       {

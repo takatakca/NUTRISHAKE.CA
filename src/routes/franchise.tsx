@@ -48,7 +48,7 @@ const pillars = [
   {
     en: {
       t: "The food",
-      d: "Protein salads, vegetarian dishes and breuvages.",
+      d: "Protein salads, vegetarian dishes and drinks.",
     },
     fr: {
       t: "La nourriture",

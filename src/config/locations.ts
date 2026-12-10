@@ -166,7 +166,7 @@ export const restaurantLocations: RestaurantLocation[] = [
       titleEn: "Nutrition Shake NDG — 6280 Av. Somerled, Montréal",
       titleFr: "Nutrition Shake NDG — 6280 av. Somerled, Montréal",
       descriptionEn:
-        "Order protein salads, vegetarian dishes and breuvages for pickup or delivery from Nutrition Shake in Notre-Dame-de-Grâce.",
+        "Order protein salads, vegetarian dishes and drinks for pickup or delivery from Nutrition Shake in Notre-Dame-de-Grâce.",
       descriptionFr:
         "Commandez salades protéinées, plats végétariens et breuvages pour emporter ou en livraison chez Nutrition Shake à Notre-Dame-de-Grâce.",
     },
@@ -221,7 +221,7 @@ export const restaurantLocations: RestaurantLocation[] = [
       titleEn: "Nutrition Shake Saint-Léonard — 5839 Rue Jean-Talon E, Montréal",
       titleFr: "Nutrition Shake Saint-Léonard — 5839 rue Jean-Talon E, Montréal",
       descriptionEn:
-        "Order protein salads, vegetarian dishes and breuvages for pickup or delivery from Nutrition Shake in Saint-Léonard.",
+        "Order protein salads, vegetarian dishes and drinks for pickup or delivery from Nutrition Shake in Saint-Léonard.",
       descriptionFr:
         "Commandez salades protéinées, plats végétariens et breuvages pour emporter ou en livraison chez Nutrition Shake à Saint-Léonard.",
     },

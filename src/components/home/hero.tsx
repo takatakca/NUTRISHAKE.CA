@@ -74,7 +74,7 @@ export function Hero() {
               style={{ animationDelay: "280ms" }}
             >
               {t(
-                `Protein salads, vegetarian dishes and breuvages from our kitchens — ${itemCount} items, pickup or delivery.`,
+                `Protein salads, vegetarian dishes and drinks from our kitchens — ${itemCount} items, pickup or delivery.`,
                 `Salades protéinées, plats végétariens et breuvages de nos cuisines — ${itemCount} articles, cueillette ou livraison.`,
               )}
             </p>

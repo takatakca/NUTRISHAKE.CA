@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { usePPP } from "@/context/ppp-store";
+import { pppBusiness } from "@/config/business";
 import { restaurantLocations } from "@/config/locations";
 import { trackCallbackRequested } from "@/lib/analytics";
 
@@ -63,7 +64,7 @@ export function CallbackSheet({ trigger, defaultReason, defaultLocationSlug }: C
     locationSlug: defaultLocationSlug ?? emptyForm.locationSlug,
   }));
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [emailDraft, setEmailDraft] = useState("");
 
   function reset() {
     setForm({
@@ -72,7 +73,7 @@ export function CallbackSheet({ trigger, defaultReason, defaultLocationSlug }: C
       locationSlug: defaultLocationSlug ?? emptyForm.locationSlug,
     });
     setErrors({});
-    setSubmitted(false);
+    setEmailDraft("");
   }
 
   function validate(): boolean {
@@ -92,7 +93,20 @@ export function CallbackSheet({ trigger, defaultReason, defaultLocationSlug }: C
     if (!validate()) return;
     const location = restaurantLocations.find((l) => l.slug === form.locationSlug) ?? null;
     trackCallbackRequested({ locationId: location?.id ?? null, reason: form.reason });
-    setSubmitted(true);
+    const reason = reasonLabels[form.reason];
+    const body = [
+      form.name.trim(),
+      form.phone.trim(),
+      location?.displayName,
+      t(reason.en, reason.fr),
+      form.preferredTime.trim(),
+    ]
+      .filter(Boolean)
+      .join("\r\n");
+    const subject = t("Callback request", "Demande de rappel");
+    setEmailDraft(
+      `mailto:${pppBusiness.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    );
   }
 
   return (
@@ -121,23 +135,26 @@ export function CallbackSheet({ trigger, defaultReason, defaultLocationSlug }: C
           </SheetTitle>
           <SheetDescription>
             {t(
-              "Callback requests aren't sent automatically yet. For anything urgent, please call the location directly.",
-              "Les demandes de rappel ne sont pas encore envoyées automatiquement. Pour toute urgence, veuillez appeler l'établissement directement.",
+              "Prepare an email for the restaurant. You can review and send it in your email app.",
+              "Préparez un courriel pour le restaurant. Vous pourrez le relire et l’envoyer dans votre messagerie.",
             )}
           </SheetDescription>
         </SheetHeader>
 
-        {submitted ? (
+        {emailDraft ? (
           <div className="mt-6 space-y-4">
             <div className="border border-primary/40 bg-primary/5 p-4 text-sm text-foreground">
               <p className="font-display text-base uppercase leading-none text-primary">
-                {t("Callback requests coming soon", "Demandes de rappel bientôt disponibles")}
+                {t("Your email is ready", "Votre courriel est prêt")}
               </p>
-              <p className="mt-2 text-muted-foreground">
-                {t(
-                  "This request wasn't sent to the restaurant yet — we're still setting up callback requests. For anything urgent, please call the location directly.",
-                  "Cette demande n'a pas encore été envoyée au restaurant — nous mettons en place les demandes de rappel. Pour toute urgence, veuillez appeler l'établissement directement.",
-                )}
+              <a href={emailDraft} className="mt-3 inline-block underline focus-ppp">
+                {t("Open email draft", "Ouvrir le brouillon dans ma messagerie")}
+              </a>
+              <p className="mt-3">
+                {t("You can also call us at", "Vous pouvez aussi nous appeler au")}{" "}
+                <a className="underline focus-ppp" href={pppBusiness.phone.href}>
+                  {pppBusiness.phone.display}
+                </a>
               </p>
             </div>
             <button
@@ -154,23 +171,39 @@ export function CallbackSheet({ trigger, defaultReason, defaultLocationSlug }: C
               <Label htmlFor="cb-name">{t("Name", "Nom")}</Label>
               <Input
                 id="cb-name"
+                autoComplete="name"
+                maxLength={100}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "cb-name-error" : undefined}
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder={t("Your name", "Votre nom")}
               />
-              {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
+              {errors.name && (
+                <p id="cb-name-error" role="alert" className="text-xs text-destructive">
+                  {errors.name}
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="cb-phone">{t("Phone", "Téléphone")}</Label>
               <Input
                 id="cb-phone"
+                autoComplete="tel"
+                maxLength={32}
+                aria-invalid={Boolean(errors.phone)}
+                aria-describedby={errors.phone ? "cb-phone-error" : undefined}
                 type="tel"
                 value={form.phone}
                 onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                 placeholder="(514) 555-0123"
               />
-              {errors.phone && <p className="text-xs text-destructive">{errors.phone}</p>}
+              {errors.phone && (
+                <p id="cb-phone-error" role="alert" className="text-xs text-destructive">
+                  {errors.phone}
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -211,19 +244,13 @@ export function CallbackSheet({ trigger, defaultReason, defaultLocationSlug }: C
               </Label>
               <Textarea
                 id="cb-time"
+                maxLength={160}
                 rows={2}
                 value={form.preferredTime}
                 onChange={(e) => setForm((f) => ({ ...f, preferredTime: e.target.value }))}
                 placeholder={t("e.g. today after 5pm", "ex. aujourd'hui après 17h")}
               />
             </div>
-
-            <p className="text-[0.65rem] uppercase tracking-widest text-muted-foreground">
-              {t(
-                "To prevent spam, only one request can be prepared at a time.",
-                "Pour éviter les abus, une seule demande peut être préparée à la fois.",
-              )}
-            </p>
 
             <SheetFooter className="mt-auto">
               <button

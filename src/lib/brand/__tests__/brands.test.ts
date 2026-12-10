@@ -64,10 +64,9 @@ describe("Nutrition Shake is the only brand of this site", () => {
   });
 
   it("keeps no trace of another brand: no PPP, O'Crêpe (6284), Hochelaga, Po Poulet", () => {
-    // The Saint-Léonard Uber Eats store keeps its real marketplace slug in the URL; only that slug is exempt.
-    const text = [JSON.stringify(BRANDS), llmsTxt(brand), JSON.stringify(brandJsonLd(brand))]
-      .join(" ")
-      .replace(/nutri-shake-hochelaga/g, "");
+    const text = [JSON.stringify(BRANDS), llmsTxt(brand), JSON.stringify(brandJsonLd(brand))].join(
+      " ",
+    );
     expect(text).not.toMatch(
       /\bPPP\b|ppp[a-z]*\.com|O['’]Cr[eê]pe|6284|Hochelaga|Po ?Poulet|27982486/i,
     );
@@ -111,6 +110,11 @@ describe("domain → brand", () => {
 describe("links and facts", () => {
   it("builds the Uber Eats store id from the store uuid", () => {
     expect(uuidToBase64Url("3ca49ac1-fb4c-562d-b066-0389875f24eb")).toBe("PKSawftMVi2wZgOJh18k6w");
+    const saintLeonard = brand.kitchens.find((k) => k.kitchen === "st-leonard");
+    const uber = saintLeonard?.orderLinks.find((link) => link.platform === "ubereats");
+    expect(uber && orderLinkUrl(uber, "fr")).toBe(
+      "https://www.ubereats.com/ca-fr/store/nutri-shake-saint-leonard/jApp7hZnWqeo5n_bcHCV2g",
+    );
     expect(orderLinkUrl({ platform: "doordash", store: "34525477", live: true }, "fr")).toBe(
       "https://www.doordash.com/fr-CA/store/34525477/",
     );
