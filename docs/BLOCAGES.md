@@ -37,3 +37,9 @@ Dépôt lu, catalogue v3 converti (198 fiches, 19 catégories, vérifié), site 
 - Le livrable doit être confirmé : site de restaurant/menu ou fiche nutritionnelle de produit emballé. Les sources actuelles identifient un restaurant, pas un shake emballé distinct.
 - Production : domaine `nutrishake.ca` ne montre pas la refonte PR; Coolify/Contabo ticket `16240531435` toujours non résolu dans les preuves accessibles. Aucun déploiement, SHA LIVE, accès aux secrets/DB/SMTP de production, transaction réelle, backup/rollback ou test de restauration confirmé.
 - Statut : **EN COURS — NON FINALISÉ**. Courriel de clôture non envoyé.
+
+
+## Résultat de correction responsive — 2026-12-10 17:01 EST
+- La correction de `#site-help` mobile est validée par CI main run `48656704262` : **SUCCESS**, y compris Browser journey checks desktop et mobile (390×844). Build, tests, syntaxe, smoke HTTP isolé et PostgreSQL TLS isolé réussis.
+- La page publique `https://nutrishake.ca/` consultée aujourd'hui présente toujours un site « nouveau site bientôt » et le lien ON2GO; pas de déploiement du nouveau site.
+- Statut global inchangé : EN COURS — NON FINALISÉ, car PR #3 non fusionnée, données nutritionnelles absentes, conflits opérationnels et déploiement/production non vérifiés.
