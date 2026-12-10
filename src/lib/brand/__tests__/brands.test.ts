@@ -9,6 +9,7 @@ import {
   formatTime,
   isPreviewHost,
   listKitchens,
+  liveLinks,
   orderLinkUrl,
   resolveBrandId,
   uuidToBase64Url,
@@ -16,6 +17,8 @@ import {
 import { cloverPhotoIds } from "@/data/clover/photos.generated";
 import { brandSeo, factualAbout, itemForClover, llmsTxt } from "@/lib/brand/facts";
 import { brandJsonLd } from "@/lib/brand/schema";
+
+import verifiedLinks from "../../../../reference/static-v3/data/order-links.json";
 
 const brand = BRANDS[0]!;
 
@@ -108,6 +111,17 @@ describe("domain → brand", () => {
 });
 
 describe("links and facts", () => {
+  it("matches the verified storefronts by kitchen, with unavailable stores hidden", () => {
+    for (const [kitchen, source] of [
+      ["ndg", verifiedLinks.ndg],
+      ["st-leonard", verifiedLinks["saint-leonard"]],
+    ] as const) {
+      const actual = liveLinks(brand, kitchen).map((link) => orderLinkUrl(link, "fr"));
+      const expected = [source.uber, source.doordash].filter(Boolean);
+      expect(actual.sort(), kitchen).toEqual(expected.sort());
+    }
+  });
+
   it("builds the Uber Eats store id from the store uuid", () => {
     expect(uuidToBase64Url("3ca49ac1-fb4c-562d-b066-0389875f24eb")).toBe("PKSawftMVi2wZgOJh18k6w");
     const saintLeonard = brand.kitchens.find((k) => k.kitchen === "st-leonard");

@@ -65,7 +65,7 @@ describe("Interac through BMO Instant Payments (request money)", () => {
       ],
     },
   });
-  const pain002 = (endToEndId: string, status: string, amount?: number) => ({
+  const pain002 = (endToEndId: string, status: string, amount?: number, currency = "CAD") => ({
     customerPaymentStatusReportV10: {
       originalGroupInformationAndStatus: {
         originalMessageIdentification: "x",
@@ -81,7 +81,7 @@ describe("Interac through BMO Instant Payments (request money)", () => {
               ...(amount !== undefined
                 ? {
                     originalTransactionReference: {
-                      amount: { instructedAmount: { amount, currency: "CAD" } },
+                      amount: { instructedAmount: { amount, currency } },
                     },
                   }
                 : {}),
@@ -335,6 +335,31 @@ describe("Interac through BMO Instant Payments (request money)", () => {
       (await push(pain002(order.id.replace(/^ord_/, ""), "ACSC", order.interac!.amount / 100)))
         .status,
     ).toBe(200);
+    expect(cloverCreates()).toHaveLength(1);
+    expect(prints()).toHaveLength(1);
+  });
+
+  it("holds incomplete settlements until BMO reports the exact amount", async () => {
+    await connectBmo();
+    const order = await place();
+    const id = order.id.replace(/^ord_/, "");
+    const amount = order.interac!.amount / 100;
+    for (const report of [
+      pain002(id, "ACSC"),
+      pain002(id, "ACCC", amount, "USD"),
+      pain002(id, "ACSC", amount + 0.001),
+    ]) {
+      expect(await (await push(report)).json()).toMatchObject({ results: ["held"] });
+      expect(getOrder(order.id)).toMatchObject({
+        paymentStatus: "UNPAID",
+        interac: { status: "requested" },
+      });
+      expect(cloverCreates()).toHaveLength(0);
+      expect(prints()).toHaveLength(0);
+    }
+    statusReply = () => pain002(id, "ACCC", amount);
+    expect((await pollBmoRequests()).paid).toBe(1);
+    expect(getOrder(order.id)?.paymentStatus).toBe("PAID");
     expect(cloverCreates()).toHaveLength(1);
     expect(prints()).toHaveLength(1);
   });

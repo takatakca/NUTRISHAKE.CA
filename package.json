@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "start": "node .output/server/index.mjs",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "vitest run",
+    "test": "vitest run --exclude 'reference/static-v3/**'",
     "typecheck": "tsc --noEmit",
     "clover:snapshot": "node --experimental-strip-types scripts/clover/snapshot.ts",
     "clover:photos": "node --experimental-strip-types scripts/clover/photos.ts"

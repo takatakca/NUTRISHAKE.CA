@@ -69,9 +69,11 @@ export function claimWebhookDelivery(key: string, now = Date.now()): boolean {
   return true;
 }
 
-/** Release a failed transient delivery so Clover can retry after a 503.
- * This process-local helper is NOT durable idempotency; issue #6 requires
- * transactional webhook claims before production charges are enabled.
+/**
+ * Release a transient failure so a sandbox delivery can be retried.
+ * Clover production bypasses this process-local ring. Its handler requires
+ * PostgreSQL and records the receipt, payment and kitchen task atomically
+ * in ppp.record_verified_clover_payment (db/migrations/0002).
  */
 export function releaseWebhookDelivery(key: string): void {
   seen.delete(key);

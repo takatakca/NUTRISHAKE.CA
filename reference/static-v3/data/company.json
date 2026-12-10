@@ -1,0 +1,17 @@
+{
+  "_source": "COMPANY-INFORMATION.md v3 (2026-10-31) — fichier maître; en cas de divergence ce fichier tranche",
+  "brand": "Nutrition Shake",
+  "domain": "nutrishake.ca",
+  "email": "nutrishake.ca@gmail.com",
+  "phone": "+1 450-999-4999",
+  "phone_tel": "+14509994999",
+  "hours": { "open": "11:00", "close": "23:00", "label": "11 h – 23 h, tous les jours", "schema": "Mo-Su 11:00-23:00" },
+  "founded": 2019,
+  "public_name": "Groupe TAKATAK",
+  "legal": { "entity": "Quadro Holdings Ltée", "neq": "1176760537" },
+  "locations": [
+    { "id": "ndg", "name": "NDG", "street": "6280 av. Somerled", "city": "Montréal", "region": "QC", "postal": "H3X 2B6" },
+    { "id": "saint-leonard", "name": "Saint-Léonard", "street": "5839 rue Jean-Talon E", "city": "Montréal", "region": "QC", "postal": "H1S 1M4" },
+    { "id": "hochelaga", "name": "Hochelaga", "street": "3583 rue Sainte-Catherine E", "city": "Montréal", "region": "QC", "postal": "H1W 2E6" }
+  ]
+}

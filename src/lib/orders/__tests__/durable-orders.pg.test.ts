@@ -218,6 +218,42 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
     expect(printed).toBe(1);
   });
 
+  it("deduplicates concurrent signed deliveries in PostgreSQL after a restart", async () => {
+    const { created, submitted } = await checkout();
+    expect(submitted.ok).toBe(true);
+    restart();
+
+    const responses = await Promise.all([webhook(), webhook(), webhook()]);
+    expect(responses.map((response) => response.status)).toEqual([200, 200, 200]);
+    const results = await Promise.all(responses.map((response) => response.json()));
+    expect(results.filter((result) => result.duplicate === false)).toHaveLength(1);
+    expect(results.filter((result) => result.duplicate === true)).toHaveLength(2);
+
+    const db = await withPppTenantTransaction(await pppDatabasePool(), pppTenantId(), (client) =>
+      client.query(
+        `SELECT
+           (SELECT count(*)::int FROM ppp.inbound_webhooks
+             WHERE order_id = $1 AND processing_state = 'PROCESSED'
+               AND provider = 'clover' AND provider_payment_id = $2) AS receipts,
+           (SELECT count(*)::int FROM ppp.fulfillment_outbox
+             WHERE order_id = $1 AND effect = 'CLOVER_TITLE' AND state = 'DONE') AS titles,
+           (SELECT count(*)::int FROM ppp.fulfillment_outbox
+             WHERE order_id = $1 AND effect = 'CLOVER_PRINT' AND state = 'DONE') AS prints`,
+        [created.id, payment],
+      ),
+    );
+    expect(db.rows).toEqual([{ receipts: 1, titles: 1, prints: 1 }]);
+    expect(printed).toBe(1);
+
+    restart();
+    expect(await loadDurableOrder(created.id)).toMatchObject({
+      paymentStatus: "PAID",
+      providerPaymentId: payment,
+    });
+    expect(await (await webhook()).json()).toMatchObject({ applied: true, duplicate: true });
+    expect(printed).toBe(1);
+  });
+
   it("acknowledges the payment when Clover is down, then titles and prints on the retry", async () => {
     await checkout();
     titleFailures = 1;

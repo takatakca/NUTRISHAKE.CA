@@ -190,7 +190,12 @@ export async function applyBmoStatus(status: PaymentStatus): Promise<BmoApplied>
   };
   if (!open(i)) return outcome === "paid" ? "paid" : "unknown";
   if (outcome === "paid") {
-    if (status.amountCents !== null && status.amountCents !== i.amount) {
+    if (status.amountCents === null) {
+      const error = "BMO settlement amount could not be verified in CAD. Check the BMO account.";
+      if (i.error !== error) await recordBmo(order.id, { ...known, error }, { error });
+      return "held";
+    }
+    if (status.amountCents !== i.amount) {
       const error = `BMO reports ${money(status.amountCents)} received, the order asks ${money(i.amount)}: check the BMO account, then tap Paid.`;
       await recordBmo(order.id, { ...known, error }, { error });
       await alertStaff(

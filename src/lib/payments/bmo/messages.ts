@@ -221,6 +221,24 @@ export interface PaymentStatus {
   gatewayUrl: string | null;
 }
 
+/** Verify an exact cent value. Some reports omit the currency on a CAD request. */
+function reportedCents(original: Json): number | null {
+  const instructed = obj(original["amount"])["instructedAmount"];
+  const settled = original["interbankSettlementAmount"];
+  let cents: number | null = null;
+  for (const field of [instructed, settled]) {
+    if (field === undefined) continue;
+    const { amount, currency } = obj(field);
+    if (currency !== undefined && currency !== "CAD") return null;
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return null;
+    const exact = Math.round(amount * 100);
+    if (!Number.isSafeInteger(exact) || exact / 100 !== amount) return null;
+    if (cents !== null && cents !== exact) return null;
+    cents = exact;
+  }
+  return cents;
+}
+
 /** pain.002 (status query answer or push notification): one entry per transaction. */
 export function readPaymentStatus(message: unknown): PaymentStatus[] {
   const report = unwrap(message, "customerPaymentStatusReportV10");
@@ -235,9 +253,6 @@ export function readPaymentStatus(message: unknown): PaymentStatus[] {
     for (const t of arr(info["transactionInformationAndStatus"])) {
       const tx = obj(t);
       const original = obj(tx["originalTransactionReference"]);
-      const amount =
-        obj(obj(original["amount"])["instructedAmount"])["amount"] ??
-        obj(original["interbankSettlementAmount"])["amount"];
       out.push({
         endToEndId: str(tx["originalEndToEndIdentification"]),
         status:
@@ -246,8 +261,7 @@ export function readPaymentStatus(message: unknown): PaymentStatus[] {
           str(group["groupStatus"]),
         reason:
           reasonOf(tx["statusReasonInformation"]) ?? reasonOf(info["statusReasonInformation"]),
-        amountCents:
-          typeof amount === "number" && Number.isFinite(amount) ? Math.round(amount * 100) : null,
+        amountCents: reportedCents(original),
         gatewayUrl: gateway ?? null,
       });
     }

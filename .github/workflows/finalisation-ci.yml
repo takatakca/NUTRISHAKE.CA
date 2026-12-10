@@ -1,0 +1,164 @@
+name: Nutrition Shake - static v3 reference (198 products)
+on:
+  push:
+    branches: [main, feat/clone-pppmtl]
+    paths:
+      - 'reference/static-v3/**'
+      - '.github/workflows/finalisation-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: reference/static-v3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: node --check server/index.mjs && node --check server/customer-service.mjs && node --check server/customer-routes.mjs
+      - run: node --check dist/site-controls.js && node --check dist/signup.js && node --check dist/privacy.js && node --check dist/menu-search.js && node --check dist/product-options.js
+      - name: Start actual HTTP server and smoke test (isolated CI, no LIVE credentials)
+        env:
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
+          SMTP_PORT: '587'
+          SMTP_HOST: localhost
+          SMTP_USER: ci
+          SMTP_PASSWORD: ci
+          SMTP_FROM: ci@example.invalid
+          PORT: '3099'
+        run: |
+          node server/index.mjs > /tmp/nutri-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; cat /tmp/nutri-server.log' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3099/ > /tmp/nutri-home.html
+          grep -q 'id="site-language"' /tmp/nutri-home.html
+          grep -q 'id="signup-dialog"' /tmp/nutri-home.html
+          grep -q 'id="privacy-controls"' /tmp/nutri-home.html
+          curl -fsS http://127.0.0.1:3099/confidentialite/ | grep -q 'Pierre Lévesque'
+          curl -fsS http://127.0.0.1:3099/api/customers/session | grep -q '"recognized":false'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3099/api/customers/register)" = 403
+      - name: PostgreSQL isolation with verified TLS (disposable local database)
+        env:
+          DATABASE_URL: postgresql://nutri_test:nutri_test@127.0.0.1:5432/nutri_test
+          NUTRI_ISOLATED_TEST: 'yes'
+          SMTP_PORT: '587'
+          SMTP_HOST: localhost
+          SMTP_USER: ci
+          SMTP_PASSWORD: ci
+          SMTP_FROM: ci@example.invalid
+          NODE_EXTRA_CA_CERTS: /tmp/nutri-test-ca.pem
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE nutri_test LOGIN PASSWORD 'nutri_test'" -c "CREATE DATABASE nutri_test OWNER nutri_test"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost' -keyout /tmp/nutri-test.key -out /tmp/nutri-test-ca.pem
+          sudo install -o postgres -g postgres -m 600 /tmp/nutri-test.key /var/lib/postgresql/nutri-test.key
+          sudo install -o postgres -g postgres -m 644 /tmp/nutri-test-ca.pem /var/lib/postgresql/nutri-test.crt
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET ssl_cert_file='/var/lib/postgresql/nutri-test.crt'" -c "ALTER SYSTEM SET ssl_key_file='/var/lib/postgresql/nutri-test.key'" -c "ALTER SYSTEM SET ssl=on"
+          sudo systemctl restart postgresql
+          node scripts/saved-orders-pg-test.mjs
+      - name: Browser journey checks
+        env:
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
+          SMTP_PORT: '587'
+          SMTP_HOST: localhost
+          SMTP_USER: ci
+          SMTP_PASSWORD: ci
+          SMTP_FROM: ci@example.invalid
+          PORT: '3100'
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+          node server/index.mjs &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3100/ >/dev/null
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();
+          try {
+            for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+              const context=await browser.newContext({viewport,locale:'en-CA'});
+              const page=await context.newPage();
+              await page.goto('http://127.0.0.1:3100/');
+              await page.locator('#signup-dialog[open]').waitFor();
+              assert.equal(await page.locator('#site-language').inputValue(),'en');
+              assert.equal(await page.locator('#signup-title').textContent(),'Sign up');
+              await page.locator('#signup-close').click();
+              await page.locator('#site-language').selectOption('es');
+              assert.equal(await page.locator('#signup-title').textContent(),'Registro');
+              await page.reload();
+              assert.equal(await page.locator('#site-language').inputValue(),'es');
+              await page.locator('#signup-dialog[open]').waitFor();
+              await page.locator('#signup-close').click();
+              await page.locator('#privacy-controls summary').click();
+              await page.locator('[data-choice="granted"]').click();
+              assert.equal(await page.evaluate(()=>localStorage.getItem('nutri-consent-v1')),'granted');
+              await page.locator('[data-choice="denied"]').click();
+              assert.equal(await page.evaluate(()=>localStorage.getItem('nutri-consent-v1')),'denied');
+              await page.evaluate(()=>localStorage.setItem('nutri-registered','1'));
+              await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/customers/session')),page.reload()]);
+              assert.equal(await page.locator('#signup-dialog').evaluate(e=>e.open),false);
+              console.log('Browser checks passed',viewport);
+              if(viewport.width===390){
+                for(const path of ['/','/menu/','/contact/','/confidentialite/']){
+                  await page.goto('http://127.0.0.1:3100'+path);
+                  await page.locator('#site-help').waitFor({state:'attached'});
+                  const height=await page.evaluate(()=>document.documentElement.scrollHeight);
+                  let visible=0;
+                  for(let y=0;y<=height;y+=250){
+                    await page.evaluate(y=>window.scrollTo(0,y),y);
+                    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+                    const result=await page.evaluate(()=>{const h=document.getElementById('site-help');const a=h.getBoundingClientRect();if(getComputedStyle(h).visibility==='hidden')return {visible:false,overlap:false};return {visible:true,overlap:[...document.querySelectorAll('main a,main button,main input,main select,main textarea,footer a,footer button,footer summary')].some(e=>{if(e===h||!e.getClientRects().length)return false;const b=e.getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;})};});
+                    assert.equal(result.overlap,false,path+' scroll '+y);
+                    if(result.visible)visible++;
+                  }
+                  assert.ok(visible>0,path+' help never visible');
+                }
+              }
+              await page.goto('http://127.0.0.1:3100/menu/');
+              await page.locator('#menu-search').fill('zzzz-no-product-zzzz');
+              assert.equal(await page.locator('main article.card:visible').count(),0);
+              await page.locator('#menu-search').fill('');
+              assert.equal(await page.locator('main article.card:visible').count(),198);
+              assert.equal(await page.locator('#menu-search-label').textContent(),'Buscar productos');
+              const favorite=page.locator('main article.card').first().locator('.favorite-toggle');
+              await favorite.click();
+              assert.equal(await favorite.getAttribute('aria-pressed'),'true');
+              await page.locator('#menu-favorites-only').check();
+              assert.equal(await page.locator('main article.card:visible').count(),1);
+              await page.reload();
+              assert.equal(await favorite.getAttribute('aria-pressed'),'true');
+              await page.locator('#menu-favorites-only').check();
+              await favorite.click();
+              assert.equal(await page.locator('main article.card:visible').count(),0);
+              await page.locator('#menu-favorites-only').uncheck();
+              assert.equal(await page.locator('main article.card:visible').count(),198);
+              console.log('Favorites persistence and filtering passed',viewport);
+              const formats=page.locator('.product-options').filter({has:page.locator('option[data-pickup][data-delivery]')});
+              assert.ok(await formats.count()>0,'No priced formats available');
+              const detail=formats.first();
+              await detail.locator('summary').click();
+              const selector=detail.locator('select');
+              await selector.selectOption({index:1});
+              const selected=await selector.locator('option:checked').evaluate(o=>({pickup:o.dataset.pickup,delivery:o.dataset.delivery}));
+              assert.equal(await detail.locator('.format-preview').textContent(),'Recogida '+selected.pickup+' · Entrega '+selected.delivery);
+              await page.locator('#site-language').selectOption('fr');
+              assert.equal(await detail.locator('.format-preview').textContent(),'Ramassage '+selected.pickup+' · Livraison '+selected.delivery);
+              await page.locator('#site-language').selectOption('en');
+              assert.equal(await detail.locator('.format-preview').textContent(),'Pickup '+selected.pickup+' · Delivery '+selected.delivery);
+              await selector.selectOption('');
+              assert.equal(await detail.locator('.format-preview').textContent(),'');
+              console.log('Product format selection passed',viewport);
+              await context.close();
+            }
+          } finally {await browser.close();}
+          JS

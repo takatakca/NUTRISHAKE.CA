@@ -37,3 +37,13 @@ Le site est maintenant une **copie conforme du code de pppmtl.com** (TanStack St
 
 ## Mise à jour 2026-12-10
 CI vert (2 jobs) sur la PR #3. Liste exacte des blocages Matt : voir docs/NOTES-2026-12-10.md. Site public non déployé.
+
+## Rapprochement des branches du 10 décembre 2026, 18 h 35 HNE
+
+La branche de travail reprend main be5f84b3 comme second parent. Les notes du 9 et du 10 décembre restent dans docs. Les sources de la version statique sont isolées sous reference/static-v3. La refonte conserve son domaine, ses deux cuisines et sa sélection existante, sans arbitrer les prix ni étendre les ventes. Les preuves antérieures de main se trouvent dans [la relève](REPRISE-2026-12-10.md) et dans [le registre historique des blocages](https://github.com/takatakca/NUTRISHAKE.CA/blob/be5f84b3e20e1baa56550b508a5649442ff9656f/docs/BLOCAGES.md).
+
+- NS-10. Contabo a confirmé le 3 novembre le fonctionnement réseau de la machine sans valider ses données. Le billet 16240531435 a été fermé le 6 novembre faute de réponse. Le rattachement du domaine à l’application Coolify, la révision déployée et la restauration restent à démontrer.
+- NS-13. L’URL Uber Eats de Saint-Léonard utilise désormais le nom de ce quartier. La vérification des trois liens figure dans la relève du 10 décembre. Aucun lien actif DoorDash à Saint-Léonard.
+- Paiements. La note antérieure sur la mémoire seule ne décrit pas le parcours Clover de production. Dans src/lib/integration/providers/clover/webhook.ts, le chemin durable traite le reçu avec PostgreSQL. En production sans stockage durable, la réponse est HTTP 503. Le registre en mémoire sert de repli hors production.
+- Le 10 décembre, les deux hôtes du domaine servent encore le même HTML d’attente. La refonte n’est pas certifiée en production. Aucune commande réelle, aucun paiement ni envoi externe. Avis de clôture NON ENVOYÉ.
+- Tests supplémentaires en cours sur la branche. Trois notifications Clover simultanées suivies d’une rediffusion sont simulées. Pour Interac, le correctif met en attente un avis de règlement BMO dont le montant est absent, incohérent, non entier en cents ou exprimé dans une devise autre que CAD. Le fonctionnement réel reste à certifier.
