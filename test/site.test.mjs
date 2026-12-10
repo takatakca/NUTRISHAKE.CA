@@ -45,11 +45,18 @@ test('menu : 198 produits rendus ; aucun 24/7 ; entité légale seulement sur la
   assert.ok(read('dist/mentions-legales/index.html').includes('1176760537'));
 });
 
-test('aucun lien de commande inventé : boutons masqués tant que le registre est null', () => {
+test('liens de commande par cuisine et canal', () => {
   const links = JSON.parse(read('data/order-links.json'));
-  const html = read('dist/index.html');
-  const verified = Object.values(links).some((l) => typeof l === 'object' && (l.doordash || l.uber));
-  if (!verified) assert.ok(!/DoorDash|Uber Eats/.test(html));
+  const html = read('dist/emplacements/index.html').split('<div class="card">');
+  for (const [index, location] of company.locations.entries()) {
+    const card = html[index + 1];
+    assert.ok(card.includes(location.street));
+    for (const [channel, label] of [['uber', 'Uber Eats'], ['doordash', 'DoorDash']]) {
+      const url = links[location.id][channel];
+      if (url) assert.ok(card.includes('href="' + url + '"'), location.id + ' ' + label);
+      else assert.ok(!card.includes('>' + label + '</a>'));
+    }
+  }
 });
 
 test('contraintes de stack : ni WordPress, ni MongoDB, dépendances PostgreSQL et SMTP uniquement, aucun mode test', () => {
