@@ -25,3 +25,15 @@ Mis à jour : 2026-12-05 — signé Taktak.
 
 ## 🟢 Fait
 Dépôt lu, catalogue v3 converti (198 fiches, 19 catégories, vérifié), site statique de 6 pages, tests (5/5), notes.
+
+
+## Mise à jour d'audit — 2026-12-10 17:00 EST
+- Google Drive indisponible sur le compte Free; ne pas utiliser de données Drive non lues.
+- Le dépôt possède deux pistes non convergées : `main` (site statique/catalogue 198 articles) et PR #3 `feat/clone-pppmtl` (refonte restaurant, brouillon non fusionné). La PR reste ouverte et non fusionnée; CI PR du commit `f16941fe9b0568296bd3fe78c9be94d29dad8b7a` réussie sur les deux jobs.
+- `main` : correction responsive appliquée au lien d'aide mobile dans `scripts/build-site.mjs` (commit `a0e43a99a426faeecb520a2d5d3cdf503e1b6b66`). CI run `48656704262` en cours au dernier contrôle; ne pas déclarer le défaut corrigé tant que le parcours navigateur n'est pas vert.
+- Source de marque publique récente : `https://www.pppmtl.com/marques/nutrishake` présente le menu restaurant (salades, trio, sous-marin, tacos, eau, Diet Pepsi) et des frappés/rafraîchissements/limonade/chocolat froid avec prix; elle ne donne pas de valeurs nutritives, recettes détaillées ou allergènes. À confirmer avant de remplacer le catalogue v3.
+- Conflit d'heures : le fichier maître `COMPANY-INFORMATION.md` indique Nutrition Shake NDG 11 h–23 h; la page de marque publique affiche NDG 16 h–3 h et Saint-Léonard 11 h–23 h, Hochelaga sur appel. STOP : demander à Matt l'arbitrage avant modification. Les heures ne doivent pas être devinées.
+- NS-16 toujours bloqué : cuisine/fabricant doit fournir portions, fiches nutritionnelles, ingrédients et allergènes approuvés. Aucune donnée ne peut être extrapolée des concurrents ou du menu seul.
+- Le livrable doit être confirmé : site de restaurant/menu ou fiche nutritionnelle de produit emballé. Les sources actuelles identifient un restaurant, pas un shake emballé distinct.
+- Production : domaine `nutrishake.ca` ne montre pas la refonte PR; Coolify/Contabo ticket `16240531435` toujours non résolu dans les preuves accessibles. Aucun déploiement, SHA LIVE, accès aux secrets/DB/SMTP de production, transaction réelle, backup/rollback ou test de restauration confirmé.
+- Statut : **EN COURS — NON FINALISÉ**. Courriel de clôture non envoyé.
