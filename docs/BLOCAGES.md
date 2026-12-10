@@ -53,3 +53,14 @@ La branche de travail reprend main be5f84b3 comme second parent. Les notes du 9 
 - NS-15. Aucune délégation Android pour la version candidate tant que Matt ne confirme pas le nom de paquet et les empreintes de signature. Le fichier public répond avec la liste vide. L’ancienne déclaration est conservée à l’identique dans docs/android/assetlinks.pending.json, hors des ressources servies. Ne la restaurer que si elle est autorisée pour nutrishake.ca.
 - NS-07 et NS-08 restent ouverts. Les formulaires Carrières et Franchise préparent un courriel local et laissent l’utilisateur ouvrir le brouillon. Le bas de page renvoie aux documents existants de confidentialité et de suppression, dont la validation reste à faire. Aucun nouvel abonnement ni envoi automatique.
 - Les deux cuisines conservent leur horaire configuré. Les pages de détail utilisent le même composant que l’accueil. Un restaurant actif sans commande directe propose ses options locales. La page publique actuelle n’a pas été modifiée.
+
+
+## Suivi PR / cadrage — 2026-12-10, 18 h 50 HNE
+- La note docs/SCOPE-CLARIFICATION-2026-12-10.md est publiée dans cette branche et sur main. Les preuves identifient une franchise restaurant avec menu et frappés servis au comptoir; elles ne démontrent aucun produit retail emballé avec SKU/GTIN, NFP fabricant, formule, ingrédients complets ou allergènes.
+- État PR #3 : ouverte, brouillon, non fusionnée, mergeable=true; head 98c550ba3b53ffb1247b7ca1e4bf7985fb01edc2, base be5f84b3e20e1baa56550b508a5649442ff9656f. Ne pas confondre CI verte et approbation de fusion.
+- CI précédente au head 826a997 : tous les tests et deux jobs réussis, dont le contrôle de contact/formulaires sur desktop/mobile et la suite PostgreSQL. Nouveaux workflows déclenchés sur 98c550b (48676066434, 48676075817) encore en file au dernier contrôle.
+- Le domaine public affiche encore la page d'attente et le lien ON2GO. Aucun SHA de la PR confirmé LIVE; /healthz et routes applicatives ne sont pas validés sur le domaine.
+- Contabo/ticket 16240531435 : fermeture le 2026-11-06 faute de réponse; rétablissement réseau confirmé seulement. Coolify application/domain binding, SHA et restauration restent à confirmer par accès autorisé.
+- Le code Clover exige un stockage PostgreSQL durable en production et retourne 503 s'il n'est pas configuré. La mémoire est sandbox-only; aucune preuve d'une DB de production connectée.
+- Drive inaccessible sur ce compte Free. Pas de synchronisation Drive.
+- Aucun secret de production, paiement, achat, commande, fusion, déploiement ou email. État : non finalisé.
