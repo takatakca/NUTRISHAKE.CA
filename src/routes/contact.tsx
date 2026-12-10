@@ -38,7 +38,6 @@ export const Route = createFileRoute("/contact")({
 type Topic = "location" | "general";
 type GeneralTopic = "brand" | "franchise" | "careers" | "press";
 
-
 function ContactPage() {
   const { t } = usePPP();
   const [topic, setTopic] = useState<Topic>("location");
