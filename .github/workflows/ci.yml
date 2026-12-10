@@ -2,7 +2,7 @@ name: Nutrition Shake CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/clone-pppmtl]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -40,6 +40,20 @@ jobs:
         run: bun run lint
       - name: Test security, order, brand and integration behavior
         run: bun run test
+
+      - name: Check customer contact on desktop and mobile
+        env:
+          PORT: '3721'
+          HOST: '127.0.0.1'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/nutri-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/nutri-browser/node_modules/.bin/playwright" install --with-deps chromium
+          cp scripts/check-contact.mjs "$RUNNER_TEMP/nutri-browser/check-contact.mjs"
+          node .output/server/index.mjs > "$RUNNER_TEMP/nutri-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3721/contact -o /dev/null
+          node "$RUNNER_TEMP/nutri-browser/check-contact.mjs"
 
   database-isolation:
     name: PostgreSQL schema and tenant isolation
