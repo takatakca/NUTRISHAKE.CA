@@ -53,6 +53,7 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3721/contact -o /dev/null
+          node scripts/check-public-pages.mjs
           node "$RUNNER_TEMP/nutri-browser/check-contact.mjs"
 
   database-isolation:
