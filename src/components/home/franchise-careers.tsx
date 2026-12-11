@@ -24,21 +24,12 @@ export function FranchiseCareers() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/40" />
         <Reveal className="relative mx-auto flex max-w-[110rem] flex-col items-start gap-4 px-3 py-12 sm:px-6 lg:py-16">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {t(
-              "Franchise",
-              "Franchise",
-            )}
+            {t("Franchise", "Franchise")}
           </p>
           <h2 className="font-display text-4xl uppercase leading-[0.86] sm:text-6xl lg:text-7xl">
-            {t(
-              "Ask about a possible franchise",
-              "Renseignez-vous sur une éventuelle franchise",
-            )}
+            {t("Ask about a possible franchise", "Renseignez-vous sur une éventuelle franchise")}
             <br />
-            <span className="text-flame">{t(
-              "Franchise inquiries",
-              "Renseignements sur la franchise",
-            )}</span>
+            <span className="text-flame">{t("Franchise inquiries", "Renseignements sur la franchise")}</span>
           </h2>
           <p className="max-w-md text-sm text-muted-foreground">
             {t(
