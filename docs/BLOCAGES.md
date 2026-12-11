@@ -233,3 +233,39 @@ Dépôt lu, catalogue v3 converti (198 fiches, 19 catégories, vérifié), site 
 ### Statut / non-actions
 - **EN COURS — NON FINALISÉ — aucune preuve 100 % LIVE.** CI #70/#144 vertes aux SHA pré-écriture, mais racine publique toujours en attente, PR divergente/non fusionnable et production non observable.
 - Aucun email ou brouillon, achat, commande, paiement, réservation, partage ou approbation de données personnelles; aucun secret consulté, aucune action sur Coolify, marketplaces, DNS ou DB LIVE; aucun merge ni déploiement.
+
+
+## Reprise autonome — contrôle de 11 décembre 2026 — 17 h 57 HNE
+
+### Têtes GitHub, PR et divergence
+- Références relues avant cette note : `main` `888eafec743fece69ce870fb14ff7361a9c86ce0`; `feat/clone-pppmtl` `28787a8f4f8ac8e28b00723a4dcab3ba3b965e7b`.
+- PR #3 : `open`, `draft=true`, `merged=false`, `mergeable=false`, état GitHub `dirty`; base `663624a702378cabce588712f187544ee8a40141`; 91 commits, 765 fichiers modifiés.
+- Comparaison `main...feat/clone-pppmtl` : `diverged`, 91 commits PR en avance et 12 en retard; merge base `663624a702378cabce588712f187544ee8a40141`. Les deux chemins documentaires modifiés des deux côtés depuis la base sont `docs/BLOCAGES.md` et `docs/P0-ACCESS-AND-DEPLOYMENT-2026-12-11.md`. Cela ne constitue pas une liste exhaustive des conflits de code; réconcilier et examiner le diff complet avant fusion. Aucun merge ni update forcé.
+
+### CI — têtes exactes avant la présente note
+- `main` `888eafec743fece69ce870fb14ff7361a9c86ce0` : Finalisation CI run #71, ID `48848396342`, événement `push`, terminé `success`; le job `build` a réussi. https://github.com/takatakca/NUTRISHAKE.CA/actions/runs/48848396342
+- `feat/clone-pppmtl` `28787a8f4f8ac8e28b00723a4dcab3ba3b965e7b` : Nutrition Shake CI run #145, ID `48848401945`, événement `push`, terminé `success`; les jobs « Typecheck, lint, tests and server build » et « PostgreSQL schema and tenant isolation » ont réussi. https://github.com/takatakca/NUTRISHAKE.CA/actions/runs/48848401945
+- Recherche d'événement `pull_request` pour le SHA PR exact : aucun run distinct retourné. Le run #145 est un run `push`, pas une exécution `pull_request`. La CI utilise des services isolés/éphémères et ne prouve pas le comportement en production.
+
+### Preuve publique LIVE — GET en lecture seule
+- Consultation de `https://nutrishake.ca/` à 17 h 57 HNE : titre « Nutrition Shake », sous-titre « Salades protéinées et options santé — Montréal », message exact « Notre nouveau site arrive bientôt. » et CTA « Voir le menu et commander » vers ON2GO. La racine publique sert donc encore la page d'attente, pas la nouvelle application de la PR. Source publique : https://nutrishake.ca/
+- Lecteur web : `/healthz`, `/menu/` et `/robots.txt` non accessibles. Ce sont des erreurs du lecteur, pas des codes HTTP confirmés; aucun SHA d'application n'est exposé.
+- Aucun accès Coolify, état du déploiement, SHA LIVE, journal runtime, base de production, sauvegarde restaurable ou rollback vérifiable. Les workflows lus sont CI/build/tests isolés; aucun workflow Coolify de déploiement n'est défini dans les YAML examinés. Cela n'exclut pas un déploiement manuel externe; cela signifie qu'aucun déploiement vérifiable n'est prouvé.
+- Le lecteur GitHub Deployments/API Deployments reste indisponible dans cette session; aucun objet/identifiant de déploiement n'a été confirmé.
+
+### Google Drive — état confirmé
+- Connecteur Google Drive : `DISABLED_BY_ADMIN`, politique d'installation `NOT_AVAILABLE`, `installed=false`.
+- Aucun document source Drive n'a pu être lu ni aucune note modifiée. Aucune synchronisation Drive n'est revendiquée.
+- Action exacte : administrateur de l'organisation doit activer le connecteur Google Drive et donner accès au dossier officiel Nutrition Shake. Ensuite, relire les originaux suivants avant de modifier toute note Drive : « Blocages et décisions », catalogue maître, feuille Clover « articles à ajouter », registre des liens marchands, fiches d'adresses/heures, approbations juridiques et photos.
+
+### Actions attendues — Matt / opérateur
+1. **Opérateur Coolify (P0)** : envoyer l'URL de l'instance Coolify et accorder un accès strictement lecture à la ressource qui sert `nutrishake.ca`, ou fournir un export expurgé mentionnant nom de ressource, état/date du dernier déploiement, branche et SHA réellement servis, domaines apex/www, logs build/start/runtime et état DNS/TLS. Ne jamais mettre les valeurs de secrets dans GitHub ou les notes.
+2. **Après accès Coolify** : vérifier les noms/présence des variables requises sans afficher leurs valeurs, l'existence du PostgreSQL LIVE et l'état des migrations; récupérer une preuve de sauvegarde restaurable, documenter rollback; puis GET HTTPS de la racine, `/healthz`, routes essentielles et assets, et faire correspondre le SHA servi au candidat validé.
+3. **Responsable Git** : réconcilier explicitement `main` et `feat/clone-pppmtl` depuis la base commune `663624a...`; traiter d'abord `docs/BLOCAGES.md` et `docs/P0-ACCESS-AND-DEPLOYMENT-2026-12-11.md`, préserver les ajouts propres aux deux côtés, examiner le diff entier (91 commits / 765 fichiers) et relancer CI. Laisser la PR ouverte et draft jusqu'à revue et approbation explicite.
+4. **Matt — décisions métier** : trancher le périmètre (10 items ON2GO, 16 éléments fiche de marque, ou 198 fiches du catalogue générique); confirmer les emplacements actifs (NDG et Saint-Léonard seulement ou Hochelaga également); arbitrer les horaires officiels contradictoires et la règle de prix de cueillette. Fournir une fiche approuvée pour chaque plat (recette, portions, ingrédients, allergènes), photos officielles et validations juridique/confidentialité.
+5. **Accès marchands** : propriétaire accorder lecture à Clover Online Ordering NDG et Saint-Léonard, Uber Eats Manager des deux magasins, DoorDash Merchant Portal NDG (`27510307`). Valider catalogue, options, prix, taxes, heures et zones; ne pas activer DoorDash Saint-Léonard (`33596565`) sans accord explicite. Aucun accès n'a été obtenu.
+6. **Drive admin** : activer le connecteur et octroyer le dossier officiel; seulement alors relire et synchroniser les notes Drive.
+
+### Statut / non-actions
+- **EN COURS — NON FINALISÉ — pas de preuve 100 % LIVE.** CI #71 et #145 vertes sur les têtes vérifiées avant cette note, mais la racine sert la page d'attente, la PR est divergente/non mergeable, et Coolify/production non observables.
+- Aucun email ni brouillon, aucun achat/commande/paiement/réservation, aucune donnée personnelle approuvée ou partagée, aucun secret consulté, aucun changement Coolify/marketplaces/DNS/DB LIVE, aucun merge ni déploiement.
