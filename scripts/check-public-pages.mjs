@@ -82,7 +82,11 @@ assert.match(careersHtml, /nothing is sent|does not send anything/i);
 const franchiseHtml = await (await read("/franchise")).text();
 assert.match(franchiseHtml, /name="robots" content="noindex,follow"/i);
 assert.match(franchiseHtml, /preliminary inquiries only/i);
-assert.doesNotMatch(franchiseHtml, /proven kitchen model|loyal customer base|investment costs/i);
+assert.doesNotMatch(franchiseHtml, /proven kitchen model|loyal customer base/i);
+assert.match(
+  franchiseHtml,
+  /No franchise territories, availability, investment costs, fees, financial projections, operating guarantees or contract terms are published here/i,
+);
 
 assert.deepEqual(await (await read("/.well-known/assetlinks.json")).json(), []);
 console.log("Verified privacy and data deletion pages and absence of unapproved Android links.");
