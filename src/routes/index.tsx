@@ -46,7 +46,10 @@ function pppHomeHead() {
         content:
           "Explore protein salads, vegetarian options and drinks at Nutrition Shake in NDG and Saint-Léonard, Montréal. Choose a location to view its ordering options.",
       },
-      { property: "og:title", content: "Nutrition Shake Montréal | Salades protéinées · Breuvages" },
+      {
+        property: "og:title",
+        content: "Nutrition Shake Montréal | Salades protéinées · Breuvages",
+      },
       {
         property: "og:description",
         content:
@@ -57,7 +60,9 @@ function pppHomeHead() {
       { property: "og:url", content: canonicalUrl("/") },
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/") }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(brandJsonLd(currentBrand())) }],
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify(brandJsonLd(currentBrand())) },
+    ],
   };
 }
 
