@@ -190,7 +190,10 @@ export function CartPanel() {
                 {t("Continue", "Continuer", "Continuar")}
               </button>
             ) : (
-              <p className="mt-4 border border-border bg-background p-3 text-xs text-muted-foreground" role="status">
+              <p
+                className="mt-4 border border-border bg-background p-3 text-xs text-muted-foreground"
+                role="status"
+              >
                 {t(
                   "This is a reference list for Saint-Léonard. Your items are not transferred to Uber Eats; rebuild your order there or call the restaurant. Marketplace prices may differ.",
                   "Cette liste sert de référence pour Saint-Léonard. Les articles ne sont pas transférés à Uber Eats; refaites votre commande sur la plateforme ou appelez le restaurant. Les prix peuvent différer.",
