@@ -27,7 +27,9 @@ describe("Nutrition Shake multi-location menu", () => {
     expect(menuItems.every((item) => item.menuLocationIds?.includes(SAINT_LEONARD))).toBe(true);
     expect(ndgMenu.every((item) => item.displayOnly === false)).toBe(true);
     expect(saintLeonardMenu.every((item) => item.displayOnly === true)).toBe(true);
-    expect(saintLeonardMenu.every((item) => item.price === null && item.compareAtPrice === null)).toBe(true);
+    expect(
+      saintLeonardMenu.every((item) => item.price === null && item.compareAtPrice === null),
+    ).toBe(true);
     expect(saintLeonardMenu.every((item) => (item.modifierGroups ?? []).length === 0)).toBe(true);
   });
 
