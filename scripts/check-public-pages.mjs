@@ -39,6 +39,9 @@ const required = [
   "/locations/ndg",
   "/locations/saint-leonard",
   "/contact",
+  "/careers",
+  "/privacy.html",
+  "/data-deletion.html",
 ];
 for (const path of required) assert.ok(paths.includes(path), "sitemap missing " + path);
 for (const path of paths) {
@@ -65,10 +68,22 @@ console.log(
     " customer routes.",
 );
 
-for (const path of ["/privacy.html", "/data-deletion.html"]) {
-  const page = await read(path);
-  assert.match(await page.text(), /Nutrition Shake/);
-}
+const privacyHtml = await (await read("/privacy.html")).text();
+const dataRequestsHtml = await (await read("/data-deletion.html")).text();
+assert.match(privacyHtml, /Nutrition Shake/);
+assert.doesNotMatch(privacyHtml, /MontrealHub|30 days|6 years/i);
+assert.match(dataRequestsHtml, /Nutrition Shake/);
+assert.doesNotMatch(dataRequestsHtml, /MontrealHub|within 30 days|up to 6 years/i);
+
+const careersHtml = await (await read("/careers")).text();
+assert.match(careersHtml, /not confirmed vacancies/i);
+assert.match(careersHtml, /nothing is sent|does not send anything/i);
+
+const franchiseHtml = await (await read("/franchise")).text();
+assert.match(franchiseHtml, /name="robots" content="noindex,follow"/i);
+assert.match(franchiseHtml, /preliminary inquiries only/i);
+assert.doesNotMatch(franchiseHtml, /proven kitchen model|loyal customer base|investment costs/i);
+
 assert.deepEqual(await (await read("/.well-known/assetlinks.json")).json(), []);
 console.log("Verified privacy and data deletion pages and absence of unapproved Android links.");
 
