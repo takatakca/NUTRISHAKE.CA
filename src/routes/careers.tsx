@@ -15,16 +15,16 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/careers")({
   head: () => ({
     meta: [
-      { title: "Careers at Nutrition Shake | Work With Nutrition Shake" },
+      { title: "Careers & Job Inquiries | Nutrition Shake Montréal" },
       {
         name: "description",
         content:
-          "Kitchen, counter and delivery roles at Nutrition Shake. See what it's like to work with Nutrition Shake and how to apply.",
+          "Ask about possible kitchen, counter, delivery or management opportunities at Nutrition Shake's Montréal locations. Role areas shown are not confirmed vacancies.",
       },
-      { property: "og:title", content: "Careers at Nutrition Shake" },
+      { property: "og:title", content: "Careers & Job Inquiries at Nutrition Shake" },
       {
         property: "og:description",
-        content: "Work with Nutrition Shake — kitchen, counter and delivery roles.",
+        content: "Ask about current hiring needs at Nutrition Shake in Montréal. The role areas shown are not confirmed vacancies.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -104,8 +104,8 @@ function CareersPage() {
             </h1>
             <p className="mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
               {t(
-                "Kitchen, counter and delivery roles across our Montréal locations.",
-                "Postes en cuisine, au comptoir et en livraison dans nos emplacements montréalais.",
+                "This page describes role areas, not confirmed vacancies. Ask us about current openings at a specific location before applying.",
+                "Cette page présente des domaines de travail, pas des postes vacants confirmés. Vérifiez les besoins actuels auprès de l’emplacement avant de postuler.",
               )}
             </p>
           </Reveal>
@@ -114,9 +114,15 @@ function CareersPage() {
         <section className="mx-auto max-w-[80rem] px-3 py-12 sm:px-6 lg:py-16">
           <Reveal>
             <h2 className="font-display text-3xl uppercase leading-none sm:text-4xl">
-              {t("Roles", "Postes")}
+              {t("Areas of interest", "Domaines d’intérêt")}
             </h2>
           </Reveal>
+          <p className="mt-3 max-w-2xl text-sm text-muted-foreground" role="note">
+            {t(
+              "Kitchen, counter, delivery and management are areas of interest only; no individual vacancy or schedule is advertised on this page.",
+              "Cuisine, comptoir, livraison et gestion sont des domaines d’intérêt seulement; aucun poste précis ni horaire n’est affiché sur cette page.",
+            )}
+          </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {roles.map((r, i) => {
               const c = r[lang];
@@ -145,12 +151,12 @@ function CareersPage() {
                 {t("Life at Nutrition Shake", "La vie chez Nutrition Shake")}
               </p>
               <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-                {t("Real kitchens, real teams", "De vraies cuisines, de vraies équipes")}
+                {t("A restaurant team", "Une équipe de restaurant")}
               </h2>
               <p className="mt-3 text-sm text-muted-foreground sm:text-base">
                 {t(
-                  "Nutrition Shake crews prepare protein salads and vegetarian dishes to order, every shift, at every location.",
-                  "Les équipes Nutrition Shake préparent salades protéinées et plats végétariens sur commande, à chaque quart, à chaque emplacement.",
+                  "Nutrition Shake is a Montréal restaurant brand focused on protein salads and vegetarian dishes.",
+                  "Nutrition Shake est une marque de restauration montréalaise axée sur les salades protéinées et les plats végétariens.",
                 )}
               </p>
             </Reveal>
@@ -160,13 +166,13 @@ function CareersPage() {
         <section className="mx-auto max-w-[40rem] px-3 py-12 sm:px-6 lg:py-16">
           <Reveal>
             <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              {t("Apply", "Postuler")}
+              {t("Employment inquiry", "Demande d’emploi")}
             </p>
             <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-5xl">
               {t(
-                "Prepare your application",
-                "Préparez votre candidature",
-                "Prepara tu candidatura",
+                "Ask about opportunities",
+                "Renseignez-vous sur les possibilités",
+                "Consulta las oportunidades",
               )}
             </h2>
           </Reveal>
