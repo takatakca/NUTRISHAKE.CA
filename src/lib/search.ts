@@ -218,9 +218,14 @@ export function searchMenu(query: string, context: SearchContext): SearchResults
     return { query, terms, categories: [], items: [], related: [], isEmpty: true };
   }
 
+  const locationId = context.locationId ?? null;
   const available = menuItems
-    .filter((item) => item.isAvailable && isMenuVisibleAtLocation(item, context.locationId ?? null))
-    .map((item) => menuItemForLocation(item, context.locationId ?? null));
+    .filter((item) => {
+      if (!isMenuVisibleAtLocation(item, locationId)) return false;
+      const referenceOnly = locationId !== null && !item.locationIds.includes(locationId);
+      return referenceOnly || item.isAvailable;
+    })
+    .map((item) => menuItemForLocation(item, locationId));
 
   const scoredCats = categories
     .map((c) => ({ c, s: scoreCategory(c, terms) }))
