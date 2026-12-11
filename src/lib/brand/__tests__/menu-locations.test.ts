@@ -8,8 +8,14 @@ const SAINT_LEONARD = "loc-saint-leonard";
 
 describe("Nutrition Shake multi-location menu", () => {
   it("publishes the same verified brand menu to NDG and Saint-Léonard", () => {
-    const ndgItems = menuRepository.getItems(NDG).map((item) => item.id).sort();
-    const saintLeonardItems = menuRepository.getItems(SAINT_LEONARD).map((item) => item.id).sort();
+    const ndgItems = menuRepository
+      .getItems(NDG)
+      .map((item) => item.id)
+      .sort();
+    const saintLeonardItems = menuRepository
+      .getItems(SAINT_LEONARD)
+      .map((item) => item.id)
+      .sort();
 
     expect(ndgItems.length).toBeGreaterThan(0);
     expect(saintLeonardItems).toEqual(ndgItems);
