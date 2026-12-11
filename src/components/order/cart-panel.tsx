@@ -145,42 +145,40 @@ export function CartPanel() {
           <div className="border-t border-border p-5">
             {directCheckoutAvailable && (
               <>
-            <div className="flex items-baseline justify-between">
-              <span className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-                {t("Subtotal of priced items", "Sous-total des items avec prix")}
-              </span>
-              <span className="font-display text-3xl leading-none">
-                ${totals.knownSubtotal.toFixed(2)}
-              </span>
-            </div>
-            {totals.unpricedLines > 0 && (
-              <p className="mt-2 text-xs text-muted-foreground">
-                {t(
-                  `${totals.unpricedLines} item(s) are priced by the restaurant and are not in this subtotal.`,
-                  `${totals.unpricedLines} item(s) sont tarifés par le restaurant et ne sont pas inclus dans ce sous-total.`,
+                <div className="flex items-baseline justify-between">
+                  <span className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
+                    {t("Subtotal of priced items", "Sous-total des items avec prix")}
+                  </span>
+                  <span className="font-display text-3xl leading-none">
+                    ${totals.knownSubtotal.toFixed(2)}
+                  </span>
+                </div>
+                {totals.unpricedLines > 0 && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {t(
+                      `${totals.unpricedLines} item(s) are priced by the restaurant and are not in this subtotal.`,
+                      `${totals.unpricedLines} item(s) sont tarifés par le restaurant et ne sont pas inclus dans ce sous-total.`,
+                    )}
+                  </p>
                 )}
-              </p>
-            )}
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t(
-                "Taxes, delivery and any fees are confirmed by the order channel you choose.",
-                "Les taxes, la livraison et les frais sont confirmés par le canal de commande choisi.",
-              )}
-            </p>
-
-            <div className="mt-3 flex items-baseline justify-between text-xs">
-              <span className="uppercase tracking-widest text-muted-foreground">
-                {t("Taxes", "Taxes", "Impuestos")}
-              </span>
-              <span className="text-muted-foreground">
-                {t(
-                  "Confirmed by the restaurant",
-                  "Confirmées par le restaurant",
-                  "Confirmados por el restaurante",
-                )}
-              </span>
-            </div>
-
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {t(
+                    "Taxes, delivery and any fees are confirmed by the order channel you choose.",
+                    "Les taxes, la livraison et les frais sont confirmés par le canal de commande choisi.",
+                  )}
+                </p>
+                <div className="mt-3 flex items-baseline justify-between text-xs">
+                  <span className="uppercase tracking-widest text-muted-foreground">
+                    {t("Taxes", "Taxes", "Impuestos")}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {t(
+                      "Confirmed by the restaurant",
+                      "Confirmées par le restaurant",
+                      "Confirmados por el restaurante",
+                    )}
+                  </span>
+                </div>
               </>
             )}
             {directCheckoutAvailable ? (
@@ -216,7 +214,6 @@ export function CartPanel() {
                 )}
               </p>
             )}
-
             {location?.links.phoneOrderNumber && (
               <a
                 href={`tel:${location.links.phoneOrderNumber}`}
@@ -248,8 +245,7 @@ export function CartPanel() {
               {t("Clear order", "Vider la commande")}
             </button>
           </div>
-        )}
-      </aside>
+        )}   </aside>
     </div>
   );
 }
