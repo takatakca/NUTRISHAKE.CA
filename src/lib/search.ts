@@ -1,4 +1,4 @@
-import { categories, menuItems, type Lang, type MenuCategory, type MenuItem } from "@/data/menu";
+import { categories, isMenuVisibleAtLocation, menuItemForLocation, menuItems, type Lang, type MenuCategory, type MenuItem } from "@/data/menu";
 import { expandFoodTerm } from "@/data/food-terms";
 
 export function normalize(value: string) {
@@ -210,9 +210,9 @@ export function searchMenu(query: string, context: SearchContext): SearchResults
     return { query, terms, categories: [], items: [], related: [], isEmpty: true };
   }
 
-  const available = menuItems.filter(
-    (i) => i.isAvailable && (!context.locationId || i.locationIds.includes(context.locationId)),
-  );
+  const available = menuItems
+    .filter((item) => item.isAvailable && isMenuVisibleAtLocation(item, context.locationId ?? null))
+    .map((item) => menuItemForLocation(item, context.locationId ?? null));
 
   const scoredCats = categories
     .map((c) => ({ c, s: scoreCategory(c, terms) }))
