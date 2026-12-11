@@ -101,7 +101,7 @@ export function InquiryForm({ roles }: { roles?: readonly Role[] }) {
       />
       {roles ? (
         <>
-                    <label htmlFor="inquiry-role">
+          <label htmlFor="inquiry-role">
             {t("Role area", "Domaine de poste", "Área de interés")}
           </label>
           <select
