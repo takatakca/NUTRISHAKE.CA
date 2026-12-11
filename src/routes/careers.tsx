@@ -21,10 +21,14 @@ export const Route = createFileRoute("/careers")({
         content:
           "Ask about possible kitchen, counter, delivery or management opportunities at Nutrition Shake's Montréal locations. Role areas shown are not confirmed vacancies.",
       },
-      { property: "og:title", content: "Careers & Job Inquiries at Nutrition Shake" },
+      {
+        property: "og:title",
+        content: "Careers & Job Inquiries at Nutrition Shake",
+      },
       {
         property: "og:description",
-        content: "Ask about current hiring needs at Nutrition Shake in Montréal. The role areas shown are not confirmed vacancies.",
+        content:
+          "Ask about current hiring needs at Nutrition Shake in Montréal. The role areas shown are not confirmed vacancies.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
