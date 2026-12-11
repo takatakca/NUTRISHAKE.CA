@@ -96,11 +96,13 @@ export function CartPanel() {
                           </p>
                         )}
                       </div>
-                      <span className="shrink-0 font-display text-lg leading-none text-accent">
-                        {line.unitPrice === null
-                          ? t("See price", "Voir le prix")
-                          : `$${(line.unitPrice * line.quantity).toFixed(2)}`}
-                      </span>
+                      {directCheckoutAvailable && (
+                        <span className="shrink-0 font-display text-lg leading-none text-accent">
+                          {line.unitPrice === null
+                            ? t("See price", "Voir le prix")
+                            : `${(line.unitPrice * line.quantity).toFixed(2)}`}
+                        </span>
+                      )}
                     </div>
                     <div className="mt-3 flex items-center gap-2">
                       <div className="flex items-center border border-border">
@@ -141,6 +143,8 @@ export function CartPanel() {
 
         {cart.length > 0 && (
           <div className="border-t border-border p-5">
+            {directCheckoutAvailable && (
+              <>
             <div className="flex items-baseline justify-between">
               <span className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
                 {t("Subtotal of priced items", "Sous-total des items avec prix")}
@@ -177,6 +181,8 @@ export function CartPanel() {
               </span>
             </div>
 
+              </>
+            )}
             {directCheckoutAvailable ? (
               <button
                 onClick={() => {
@@ -201,13 +207,15 @@ export function CartPanel() {
                 )}
               </p>
             )}
-            <p className="mt-2 text-center text-[0.6rem] uppercase tracking-widest text-muted-foreground">
-              {t(
-                "Review your details next — payment is confirmed with the restaurant.",
-                "Vérifiez vos informations ensuite — le paiement se confirme avec le restaurant.",
-                "Revisa tus datos — el pago se confirma con el restaurante.",
-              )}
-            </p>
+            {directCheckoutAvailable && (
+              <p className="mt-2 text-center text-[0.6rem] uppercase tracking-widest text-muted-foreground">
+                {t(
+                  "Review your details next — payment is confirmed with the restaurant.",
+                  "Vérifiez vos informations ensuite — le paiement se confirme avec le restaurant.",
+                  "Revisa tus datos — el pago se confirma con el restaurante.",
+                )}
+              </p>
+            )}
 
             {location?.links.phoneOrderNumber && (
               <a
