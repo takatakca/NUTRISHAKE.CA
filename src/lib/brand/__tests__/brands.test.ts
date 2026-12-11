@@ -87,6 +87,14 @@ describe("Nutrition Shake is the only brand of this site", () => {
     }
   });
 
+  it("does not publish per-kitchen menu prices in the shared Restaurant schema", () => {
+    const schema = brandJsonLd(brand);
+    const menu = schema["@graph"].find((node) => node["@type"] === "Menu");
+
+    expect(menu).toBeDefined();
+    expect(JSON.stringify(menu)).not.toContain('"offers"');
+  });
+
   it("puts Clover ordering first for NDG in llms.txt", () => {
     const llms = llmsTxt(brand);
     expect(llms).toContain("https://www.clover.com/online-ordering/6280");
