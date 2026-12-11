@@ -168,6 +168,11 @@ export function PPPProvider({ children }: { children: ReactNode }) {
         ) {
           stored.selectedLocationId = defaults.selectedLocationId;
         }
+        // A storefront selection is authoritative for menu filtering too. This
+        // also repairs sessions saved before the two location IDs were linked.
+        if (stored.selectedLocationId && locations.some((l) => l.id === stored.selectedLocationId)) {
+          stored.locationId = stored.selectedLocationId;
+        }
         // Always reconcile historical localStorage against today's Clover-backed catalog.
         // Tell the guest when obsolete items/options/prices changed instead of hiding it.
         if (stored.cart !== undefined) {
@@ -217,11 +222,21 @@ export function PPPProvider({ children }: { children: ReactNode }) {
       tr: (key) => translate(state.lang, key),
       setLocationId: (locationId) => {
         track("location_selected", { locationId });
-        persist({ ...state, locationId });
+        const matchingStore = locationId
+          ? restaurantLocations.find((location) => location.id === locationId)
+          : undefined;
+        persist({
+          ...state,
+          locationId,
+          ...(matchingStore ? { selectedLocationId: matchingStore.id } : {}),
+        });
       },
       setSelectedLocationId: (selectedLocationId) => {
         track("location_selected", { locationId: selectedLocationId });
-        persist({ ...state, selectedLocationId });
+        const menuLocationId = locations.some((location) => location.id === selectedLocationId)
+          ? selectedLocationId
+          : state.locationId;
+        persist({ ...state, selectedLocationId, locationId: menuLocationId });
       },
       setMode: (mode) => {
         track("order_mode_selected", { mode });
