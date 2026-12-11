@@ -205,3 +205,31 @@ Dépôt lu, catalogue v3 converti (198 fiches, 19 catégories, vérifié), site 
 ### Statut et non-actions
 - **EN COURS — NON FINALISÉ — pas de preuve 100 % LIVE.** Les deux CI actuelles sont vertes, mais le domaine sert encore la page d’attente, la PR est divergente/non fusionnable et l’accès Coolify/production manque.
 - Aucun email ou brouillon, achat, commande, paiement, réservation, approbation ou partage de données personnelles; aucun secret consulté, aucune modification Coolify/Clover/Uber Eats/DoorDash/DNS/DB LIVE; aucun merge ni déploiement.
+
+
+## Contrôle de continuité — 11 décembre 2026 — 13 h 31 HNE
+
+### État GitHub avant cette nouvelle mise à jour documentaire
+- `main` relu : `78f741ad4217b48ef2fd9433436b70c266add963`; `feat/clone-pppmtl` relu : `edf16f12628da2ad449fec60607c87988bb67a0d`.
+- PR #3 : `open`, `draft=true`, `merged=false`, `mergeable=false`, base/merge base `663624a702378cabce588712f187544ee8a40141`; 90 commits, 765 fichiers changés.
+- Comparaison `main` → branche PR au contrôle pré-écriture : `diverged`, 90 commits en avance et 11 en retard. Ce décompte évolue d’un commit sur chaque branche lors de la présente écriture documentaire; recalculer le nombre sur les nouvelles têtes. Ne pas fusionner ni forcer l’update branch.
+
+### CI sur les têtes pré-écriture
+- `main` `78f741ad4217b48ef2fd9433436b70c266add963` : run Finalisation CI #70 / `48843796927`, événement `push`, terminé `success`, job `build` vert : https://github.com/takatakca/NUTRISHAKE.CA/actions/runs/48843796927
+- PR head `edf16f12628da2ad449fec60607c87988bb67a0d` : run Nutrition Shake CI #144 / `48843803189`, événement `push`, terminé `success`; job Typecheck/lint/tests/build et job PostgreSQL schema/tenant isolation verts : https://github.com/takatakca/NUTRISHAKE.CA/actions/runs/48843803189
+- Aucun run distinct d’événement `pull_request` n’a été retourné pour le SHA PR vérifié; #144 est un run `push`. Les résultats CI isolés ne sont pas une preuve LIVE.
+
+### Retest public de la racine et limites des routes
+- GET de `https://nutrishake.ca/` relu : titre « Nutrition Shake », sous-titre « Salades protéinées et options santé — Montréal », texte « Notre nouveau site arrive bientôt » et CTA « Voir le menu et commander » vers ON2GO. La nouvelle application de la PR ne sert pas la racine publique lors du contrôle : https://nutrishake.ca/
+- Le lecteur web ne peut pas ouvrir `/healthz`, `/menu/` ni `/robots.txt`; ne pas interpréter une erreur du lecteur comme un code HTTP 404 ou 5xx. Aucun SHA d’application n’est exposé.
+- Le point d’accès GitHub Deployments n’a pas pu être récupéré avec l’interface/API disponible dans cette session. Aucun identifiant de déploiement, SHA LIVE, ressource Coolify ou log production n’est confirmé. Les workflows GitHub lus sont CI/build/test isolés, pas un pipeline de déploiement Coolify.
+
+### Blocages et action attendue
+1. **Opérateur Coolify (P0)** : fournir l’URL de l’instance et la lecture autorisée de la ressource qui sert `nutrishake.ca`, ou un export expurgé indiquant nom de ressource, dernier état/date de déploiement, branche et SHA réellement servis, domaines apex/www, journaux build/start/runtime et informations DNS/TLS. Aucune valeur secrète. Ensuite vérifier la présence des noms de variables requises sans valeurs, PostgreSQL et migrations, sauvegarde restaurable et rollback; puis faire les GET HTTPS de la racine, `/healthz`, routes essentielles et assets en corrélant le SHA.
+2. **Responsable Git** : réconcilier les branches à partir de leur base commune `663624a...`, comparer le diff complet et préserver les deux historiques. Réconcilier d’abord `docs/BLOCAGES.md` et `docs/P0-ACCESS-AND-DEPLOYMENT-2026-12-11.md`, puis résoudre les éventuels conflits code et rerun CI. PR à garder ouverte et en brouillon jusqu’à revue et approbation explicite.
+3. **Propriétaire / comptes marchands** : accès lecture requis à Clover Online Ordering NDG et Saint-Léonard, Uber Eats Manager deux vitrines, DoorDash Merchant Portal NDG (`27510307`). Vérifier mapping, catalogue, modificateurs, prix, taxes, horaires et zones. Ne pas activer DoorDash Saint-Léonard (`33596565`) sans décision expresse. Matt doit arbitrer menu (10/16/198), établissements (NDG + Saint-Léonard ou Hochelaga aussi), heures et prix pickup, puis fournir recettes, portions, ingrédients/allergènes approuvés, validations légales et photos officielles.
+4. **Google Drive** : vérification du connecteur : `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`, `installed=false`. Aucun document Drive lu ou écrit et aucune synchronisation effectuée. L’administrateur doit activer le connecteur et donner accès au dossier officiel; ensuite lire les fichiers sources et seulement alors actualiser la note Drive.
+
+### Statut / non-actions
+- **EN COURS — NON FINALISÉ — aucune preuve 100 % LIVE.** CI #70/#144 vertes aux SHA pré-écriture, mais racine publique toujours en attente, PR divergente/non fusionnable et production non observable.
+- Aucun email ou brouillon, achat, commande, paiement, réservation, partage ou approbation de données personnelles; aucun secret consulté, aucune action sur Coolify, marketplaces, DNS ou DB LIVE; aucun merge ni déploiement.
