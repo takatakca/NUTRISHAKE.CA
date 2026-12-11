@@ -57,8 +57,8 @@ export const Route = createFileRoute("/locations/$slug")({
                             ranges.map(({ opens, closes }) => ({
                               "@type": "OpeningHoursSpecification",
                               dayOfWeek:
-                                "https://schema.org/" + day.charAt(0).toUpperCase() +
-                                day.slice(1),
+                                "https://schema.org/" +
+                                day.charAt(0).toUpperCase() +
                                 day.slice(1),
                               opens,
                               closes,
