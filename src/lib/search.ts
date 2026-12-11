@@ -1,4 +1,12 @@
-import { categories, isMenuVisibleAtLocation, menuItemForLocation, menuItems, type Lang, type MenuCategory, type MenuItem } from "@/data/menu";
+import {
+  categories,
+  isMenuVisibleAtLocation,
+  menuItemForLocation,
+  menuItems,
+  type Lang,
+  type MenuCategory,
+  type MenuItem,
+} from "@/data/menu";
 import { expandFoodTerm } from "@/data/food-terms";
 
 export function normalize(value: string) {
