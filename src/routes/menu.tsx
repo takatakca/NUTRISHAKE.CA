@@ -29,7 +29,8 @@ export const Route = createFileRoute("/menu")({
       { property: "og:title", content: "Nutrition Shake Menu | Montréal" },
       {
         property: "og:description",
-        content: "Explore the verified Nutrition Shake menu and choose the ordering channel available at your location.",
+        content:
+          "Explore the verified Nutrition Shake menu and choose the ordering channel available at your location.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
