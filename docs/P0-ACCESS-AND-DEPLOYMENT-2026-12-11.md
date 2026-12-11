@@ -5,16 +5,16 @@ Target branch: `feat/clone-pppmtl` (PR #3, draft; do not merge until release app
 
 ## 1. Current prepared code (not LIVE)
 
-- Two-kitchen menu filtering is now aligned: the ten configured Nutrition Shake menu items and the existing two-salad offer are selectable for NDG and Saint-Léonard in the candidate build.
+- NDG is the only kitchen authorized by the server order engine in the candidate. Saint-Léonard receives a browse-only reference catalogue of the ten configured brand items: no inherited NDG price, compare-at price, Clover modifiers, add-to-cart action or direct checkout. The priced two-salad offer remains NDG-only.
 - Selecting a restaurant now synchronizes the menu-location ID and the restaurant-location ID, including old saved browser sessions.
 - Saint-Léonard remains marketplace/phone-only: its direct Clover checkout is disabled; DoorDash is not advertised while its config remains `live: false`; Uber Eats and phone ordering are shown as location options. The cart does not pretend to transfer its items into Uber Eats.
 - The Careers page describes role areas only, not active vacancies. The Franchise page is an exploratory inquiry page, is marked `noindex,follow`, and makes no offer, territory, price or earnings claims.
 - Both inquiry forms only prepare a `mailto:` draft after the visitor's explicit action. The application itself sends no email.
 - Privacy and data-request pages are rewritten for Nutrition Shake in French and English. They avoid unsupported fixed deletion/retention deadlines and describe the role of third-party ordering platforms.
 - Homepage/menu metadata are location-neutral for Montréal; sitemap includes Careers and privacy/data-request pages but excludes the `noindex` Franchise page; location Restaurant JSON-LD contains the confirmed 11:00–23:00 weekly hours.
-- CI coverage has been expanded for location menu parity, location-specific checkout capability, no Hochelaga publication while its status is unresolved, and public-page/privacy/careers/franchise SEO assertions.
+- CI coverage verifies browse-only Saint-Léonard items/search without NDG price or modifiers, strict server order isolation, NDG-only priced offers, no Hochelaga publication while unresolved, shared JSON-LD without kitchen-specific menu prices, privacy/careers/franchise SEO assertions and deep-link scoping.
 
-**Important release qualification:** menu parity in the candidate code is a software configuration decision, not independent proof that every configured item is enabled/available/priced identically in both Clover kitchens. Validate the actual inventory snapshot and ordering capability at Saint-Léonard before enabling live direct sale or claiming inventory parity.
+**Important release qualification:** Saint-Léonard's candidate menu is read-only reference content, not a verified sellable menu or stock claim. It intentionally hides prices, discounts and modifier groups because no independent Saint-Léonard Clover snapshot is available. Validate the actual merchant inventory and channel catalogue before enabling any sale or publishing a price.
 
 ## 2. Coolify / hosting access required (P0: temporary homepage)
 
@@ -79,12 +79,12 @@ After reading, save this runbook and the updated project notes into the official
 |---|---|---|
 | Website release | Exact `/healthz` commit SHA matches approved release; no holding page | Blocked: Coolify target/access |
 | Addresses | Owner confirms active stores; NAP matches approved source | Blocked: Hochelaga status |
-| Menu | Each visible item exists and is orderable at the selected kitchen; correct Clover snapshot | Candidate code ready; merchant verification pending |
+| Menu | NDG sells only server-allow-listed items; Saint-Léonard reference menu shows no NDG prices/options and is not orderable in direct checkout | CI-tested candidate; Saint-Léonard merchant verification pending |
 | Uber Eats / DoorDash | Correct store identity, catalogue, hours and location-specific availability | Blocked: merchant consoles |
 | Clover | Correct NDG menu/price/options; no Saint-Léonard direct checkout | Candidate code guarded; merchant verification pending |
 | SEO | sitemap, robots, canonical, metadata and JSON-LD pass local CI | Candidate code; production proof pending |
 | Privacy/legal | French/English content approved by legal/privacy owner | Draft wording updated; legal approval pending |
-| Mobile/accessibility/performance | CI browser checks plus independent Lighthouse and target viewport/keyboard checks | CI pending; LIVE measurements pending |
+| Mobile/accessibility/performance | CI desktop/mobile browser contact checks; independent Lighthouse, CWV, physical-device and keyboard checks | CI browser step green at e1eec90; LIVE performance/accessibility measurements pending |
 | Backup/rollback | Backup, restore evidence and rollback owner recorded | Blocked: Coolify/DB access |
 
 Manual browser retests must stop before any order submission, payment redirect confirmation, charge, booking, or purchase. Do not use a live customer address as a synthetic delivery test; use an owner-authorized test address where allowed.
@@ -96,3 +96,87 @@ No email or draft was sent or created. No merchant platform, Coolify setting, DN
 ## 8. Completion rule
 
 Status remains **EN COURS — NON FINALISÉ** until the target Coolify deployment is proven, the P0 address/menu/hour decisions are verified and merchant listings corrected, the Drive originals have been read and notes synchronized, and all post-deploy non-transactional checks pass. The candidate CI alone is not a 100% LIVE certification.
+
+## Actualisation — 11 décembre 2026 — candidat validé, production bloquée
+
+### Menu Saint-Léonard : catalogue de référence, pas de vente directe
+
+- Le candidat `src/data/menu.ts` sépare maintenant `locationIds` (autorisation stricte de vendre via le moteur serveur) de `menuLocationIds` (autorisation d’afficher une référence catalogue). Les dix articles configurés sont visibles à NDG et Saint-Léonard, mais `locationIds` reste limité à NDG jusqu’à validation du Clover de Saint-Léonard.
+- `menuItemForLocation()` retire prix, prix barrés et groupes de modificateurs lorsqu’un item est vu depuis une cuisine où il n’est pas autorisé à la vente; l’état `displayOnly` entraîne un CTA « Consulter », sans ajout au panier.
+- La vue de référence Saint-Léonard n’hérite pas de l’inventaire NDG; elle ne masque pas un plat en fonction du stock d’une autre cuisine. Aucun prix, stock, recette, format ou modificateur n’est affirmé pour Saint-Léonard.
+- La recherche utilise la même vue filtrée. Les liens profonds `/order?item=…` résolvent l’article via les articles visibles de la cuisine sélectionnée, pas via l’objet Clover brut.
+- Le panier de référence ne montre ni prix/options/instructions de NDG, ni sous-total, ni checkout direct; il indique que rien n’est transféré à Uber Eats et propose de reconstruire la commande sur la plateforme ou d’appeler.
+- L’offre tarifée « deux salades + 2 breuvages » reste NDG seulement. Le JSON-LD du menu partagé ne publie plus d’`Offer`/prix de cuisine, pour éviter d’attribuer le tarif NDG à Saint-Léonard.
+- Le moteur de commande serveur conserve l’isolation par `locationIds`; le test d’origine qui rejette un article envoyé à une autre succursale n’a pas été supprimé ni affaibli.
+
+### CI — tête actuelle
+
+- SHA candidat : `e1eec907978e90069f0fa76b604178ba1cf8bba2` sur `feat/clone-pppmtl`; PR #3 reste `open`, `draft=true`, `merged=false`, base `663624a702378cabce588712f187544ee8a40141`.
+- Run push : https://github.com/takatakca/NUTRISHAKE.CA/actions/runs/48802517289 — succès.
+- Run pull request : https://github.com/takatakca/NUTRISHAKE.CA/actions/runs/48802508299 — succès.
+- Les deux exécutions ont réussi le build Nitro, le typecheck, le lint, les tests sécurité/commande/marque/intégrations et le contrôle navigateur desktop/mobile; le job PostgreSQL a aussi réussi migrations en base jetable, rôle applicatif limité, isolation multi-tenant, paiements atomiques, leases et commandes Clover/dispatch durables.
+- Ce résultat prouve le candidat CI, pas un déploiement Coolify, une migration de production, une validation des vitrines marchandes ni une restauration/rollback LIVE.
+
+### Retest public — 11 décembre 2026
+
+- `https://nutrishake.ca/` affiche encore « Notre nouveau site arrive bientôt » et renvoie vers ON2GO : le P0 de page d’attente demeure.
+- `https://on2go.ca/restaurants/nutrition-shake/` : la fiche indique les deux cuisines; NDG 16 h–3 h, Saint-Léonard 9 h–21 h; menu de 10 articles et destination Clover pour NDG, Uber Eats pour Saint-Léonard.
+- `https://www.pppmtl.com/marques/nutrishake` : fiche de marque affichant NDG 16 h–3 h, Saint-Léonard 11 h–23 h et 16 entrées de menu, dont six frappés/rafraîchissements « call us » non disponibles en commande en ligne.
+- Uber Eats Saint-Léonard : https://www.ubereats.com/ca/store/nutri-shake-saint-leonard/jApp7hZnWqeo5n_bcHCV2g affiche 11 h–23 h quotidien, mais aussi « Delivery unavailable / Too far to deliver » pour le contexte de consultation; sa page expose plusieurs groupes de catégories de cantine génériques. Cela ne prouve pas une indisponibilité universelle : la zone dépend de l’adresse.
+- Les horaires visibles se contredisent toujours : annuaire ON2GO (NDG 16–3, SL 9–21) vs fiche de marque/Uber Eats SL (11–23). Le fichier maître projet spécifie 11–23 pour Nutrition Shake; ne pas corriger les plateformes sans compte marchand et validation du propriétaire.
+- Le lecteur public DoorDash n’a pas permis de confirmer le menu actuel lors de ce retest. Les constats antérieurs de vitrine générique restent à vérifier dans Merchant Portal; ne pas activer le storefront Saint-Léonard DoorDash déclaré inactif.
+
+### Accès et arbitrages toujours requis
+
+- **Coolify** : URL de l’instance, ressource exacte `nutrishake.ca`, branche/SHA configurés, DNS/TLS, logs, variables dans le gestionnaire de secrets, base/role/migrations et preuve de sauvegarde/restauration/rollback. Aucun accès disponible pendant cette reprise.
+- **Uber Eats Manager** : accès propriétaire aux magasins NDG et Saint-Léonard pour mapper les bons storefronts, valider catalogue/options/prix, heures et zones de livraison.
+- **DoorDash Merchant Portal** : accès au magasin NDG `27510307` pour confirmer les catégories/liaisons; ne pas activer Saint-Léonard `33596565` tant qu’un propriétaire ne confirme pas le statut.
+- **Clover merchant / Online Ordering** : accès à la cuisine NDG (`6280`) pour vérifier le menu exact, les prix, les options et le checkout; obtenir le snapshot propre à Saint-Léonard avant d’autoriser la vente dans cette cuisine.
+- **Google Drive** : connecteur toujours désactivé par l’administration (`DISABLED_BY_ADMIN`, `NOT_AVAILABLE`). Les notes Drive sources n’ont pas pu être lues et aucune note Drive n’a été écrite. Un administrateur doit activer le connecteur et partager le dossier officiel avant toute synchronisation.
+- **Décision d’adresse** : Hochelaga demeure non publiée; les notes historiques et le fichier maître se contredisent sur son statut. Confirmer si deux cuisines seulement sont les seules unités actuelles.
+- **Validation juridique** : politique de confidentialité / demandes de suppression à faire approuver par le responsable légal/confidentialité; les données nutritionnelles, allergènes et portions exigent les fiches de cuisine.
+
+### Mesures et non-actions
+
+- Pas de mesure Lighthouse/PageSpeed/Core Web Vitals de production ni de certification d’accessibilité sur appareil physique; le contrôle navigateur CI ne les remplace pas.
+- Aucun email ni brouillon envoyé/créé, aucune commande, achat, paiement ou réservation, aucune action dans Coolify, Clover, Uber Eats, DoorDash ou base de production. Pas de fusion, déploiement, DNS, reset, suppression ou déconnexion.
+
+**Statut : candidat CI validé, mais projet EN COURS — NON FINALISÉ — pas 100 % LIVE.**
+
+## 9. Actualisation du candidat et retest LIVE — 2026-12-11
+
+### Modèle final de menu candidat
+
+- NDG reste la seule cuisine dont `locationIds` autorise la vente dans le moteur de commande.
+- Saint-Léonard possède un catalogue de consultation des dix articles configurés (`menuLocationIds`), sans prix, prix barrés, modificateurs, disponibilité de stock ni ajout au panier dérivés de NDG. L’offre tarifée reste NDG uniquement.
+- Les fiches produit affichent « Consulter » et un avertissement; la sortie vers Uber Eats ne transfère pas le panier et demande au client de reconstruire la commande. Le panier référence masque les prix, sous-totaux et détails de variantes. `DirectLocation` bloque le checkout direct de Saint-Léonard.
+- Search, navigation/menu et deep-link respectent le contexte de cuisine. Le deep-link `/order?item=…` utilise la vue du menu de la cuisine active. Le serveur vérifie toujours `locationIds` avant de créer une commande.
+- Le JSON-LD partagé du menu n’expose pas de prix d’`Offer` non confirmés par cuisine.
+
+### Statut CI du commit `e1eec907978e90069f0fa76b604178ba1cf8bba2`
+
+- https://github.com/takatakca/NUTRISHAKE.CA/actions/runs/48802517289 — vert (push).
+- https://github.com/takatakca/NUTRISHAKE.CA/actions/runs/48802508299 — vert (pull request).
+- Build Nitro, TypeScript, lint, tests sécurité/commandes/marque/intégrations, navigateur desktop/mobile et job PostgreSQL complet réussis. PostgreSQL est une base jetable de CI, pas la base de production.
+- PR #3 demeure draft/open/unmerged; la production n’a pas été déployée.
+
+### Retest public et écarts — 11 décembre 2026
+
+- Le domaine racine affiche encore la page d’attente et le lien ON2GO.
+- ON2GO publie NDG 16 h–3 h et Saint-Léonard 9 h–21 h; la fiche pppmtl.com/marques/nutrishake publie NDG 16 h–3 h et Saint-Léonard 11 h–23 h; Uber Eats SL publie 11 h–23 h et indique une livraison non disponible/trop éloignée pour l’adresse de consultation.
+- Les menus publics ne sont pas concordants : ON2GO 10 articles, page de marque 16 articles (six drinks/frappés sur appel), Uber Eats SL montre aussi de nombreuses catégories génériques. Le menu Clover/marketplace doit être réconcilié avec chaque console marchande.
+- L’adresse Hochelaga reste en suspens; aucun changement d’adresse, horaire, prix ou catalogue externe n’a été fait.
+
+### Critères P0 encore non réalisés
+
+1. Publier la nouvelle page dans Coolify et prouver SHA LIVE dans `/healthz`; Coolify, DNS/TLS, secrets, DB, sauvegarde et rollback non accessibles.
+2. Faire confirmer la décision finale des emplacements, particulièrement Hochelaga, puis mettre à jour les fiches locales uniquement avec les comptes autorisés.
+3. Corriger et vérifier le mapping/menu réel des deux magasins dans Uber Eats Manager, NDG dans DoorDash Merchant Portal et NDG dans Clover Online Ordering.
+4. Arbitrer/mettre à jour les heures et zones de livraison avec le propriétaire; ne pas inférer l’indisponibilité générale Uber Eats à partir d’une seule adresse.
+5. Activer le connecteur Google Drive et relire/synchroniser les originaux avant de déclarer les notes aux deux endroits.
+
+### Google Drive
+
+État re-vérifié : `DISABLED_BY_ADMIN`; politique d’installation `NOT_AVAILABLE`. Les notes Drive n’ont pas été modifiées. Le propriétaire/admin doit activer Google Drive et accorder l’accès au dossier Nutrition Shake; après autorisation, relire `Blocages et décisions`, le catalogue maître, la feuille Clover des articles à ajouter, le registre de liens marchands et les fiches d’adresses/heures avant d’écrire la note.
+
+**Statut global : candidat CI validé — pas de preuve de mise en production ni de certification 100 % LIVE.**
