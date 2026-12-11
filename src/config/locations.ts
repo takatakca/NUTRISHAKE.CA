@@ -216,14 +216,14 @@ export const restaurantLocations: RestaurantLocation[] = [
       email: null,
       marketplaceNote: false,
     },
-    menuScope: "verified",
+    menuScope: "not-published",
     seo: {
       titleEn: "Nutrition Shake Saint-Léonard — 5839 Rue Jean-Talon E, Montréal",
       titleFr: "Nutrition Shake Saint-Léonard — 5839 rue Jean-Talon E, Montréal",
       descriptionEn:
-        "Order protein salads, vegetarian dishes and drinks for pickup or delivery from Nutrition Shake in Saint-Léonard.",
+        "Browse a reference Nutrition Shake menu for Saint-Léonard. Confirm current items, prices and availability with the restaurant or its ordering platform.",
       descriptionFr:
-        "Commandez salades protéinées, plats végétariens et breuvages pour emporter ou en livraison chez Nutrition Shake à Saint-Léonard.",
+        "Consultez le menu de référence Nutrition Shake à Saint-Léonard. Confirmez les articles, les prix et la disponibilité auprès du restaurant ou de sa plateforme de commande.",
     },
     storyEn: null,
     storyFr: null,
