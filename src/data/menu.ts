@@ -1,4 +1,4 @@
-import { BRANDS, brandDishIds } from "@/config/brands";
+import { BRANDS, brandDishIds, orderLinkUrl } from "@/config/brands";
 import { cloverItemMap } from "@/config/clover-item-map";
 import { pppBusiness } from "@/config/business";
 import { externalPresence } from "@/config/external-presence";
@@ -111,6 +111,12 @@ export interface Location {
 }
 
 const NDG = "loc-ndg-somerled";
+const SAINT_LEONARD = "loc-saint-leonard";
+const saintLeonardKitchen = BRANDS[0]!.kitchens.find((kitchen) => kitchen.kitchen === "st-leonard");
+const saintLeonardUber = saintLeonardKitchen?.orderLinks.find(
+  (link) => link.platform === "ubereats" && link.live,
+);
+const saintLeonardUberUrl = saintLeonardUber ? orderLinkUrl(saintLeonardUber, "en") : null;
 
 /** The menu is Nutrition Shake's own dishes only (the Clover items listed in src/config/brands.ts). */
 const brandCloverIds = new Set(brandDishIds(BRANDS[0]!));
@@ -140,7 +146,7 @@ export const menuItems: MenuItem[] = brandItems.map((generated) => {
       ...(popularSet.has(i.id) ? (["popular"] as const) : []),
       ...(i.compareAtPrice ? (["deal"] as const) : []),
     ] as MenuItem["badges"],
-    locationIds: [NDG],
+    locationIds: [NDG, SAINT_LEONARD],
   };
 });
 
@@ -159,7 +165,7 @@ export const offers: Offer[] = trioItem
         price: trioItem.price,
         image: trioItem.image,
         compareAtPrice: null,
-        locationIds: [NDG],
+        locationIds: [NDG, SAINT_LEONARD],
         modes: ["pickup", "delivery"],
         startsAt: null,
         endsAt: null,
@@ -191,6 +197,32 @@ export const locations: Location[] = [
       uberEatsUrl: externalPresence.ordering.uberEats,
       doorDashUrl: externalPresence.ordering.doorDash,
       skipUrl: externalPresence.ordering.skip,
+      tooGoodToGoUrl: null,
+      phoneOrderNumber: pppBusiness.phone.e164,
+    },
+  },
+  {
+    id: SAINT_LEONARD,
+    slug: "saint-leonard",
+    name: "Nutrition Shake Saint-Léonard",
+    address: "5839 Rue Jean-Talon E",
+    city: "Montréal",
+    province: "QC",
+    postalCode: "H1S 1M4",
+    phone: pppBusiness.phone.display,
+    hours: "11 h – 23 h",
+    services: ["Pickup", "Marketplace delivery"],
+    channels: [
+      { id: "ubereats", label: "Uber Eats", kind: "marketplace" },
+      { id: "phone", label: "Phone orders", kind: "direct" },
+    ],
+    status: "open",
+    links: {
+      directPickupUrl: null,
+      directDeliveryUrl: null,
+      uberEatsUrl: saintLeonardUberUrl,
+      doorDashUrl: null,
+      skipUrl: null,
       tooGoodToGoUrl: null,
       phoneOrderNumber: pppBusiness.phone.e164,
     },
