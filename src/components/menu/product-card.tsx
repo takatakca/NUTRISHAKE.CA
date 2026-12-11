@@ -1,4 +1,4 @@
-import { Heart, Plus } from "lucide-react";
+import { Eye, Heart, Plus } from "lucide-react";
 import type { MenuItem } from "@/data/menu";
 import { usePPP } from "@/context/ppp-store";
 import { MenuImage } from "@/components/menu/menu-item-image";
@@ -82,8 +82,12 @@ export function ProductCard({
             )}
           </span>
           <span className="mt-2 inline-flex items-center justify-center gap-1 bg-primary py-1.5 font-display text-xs uppercase leading-none text-primary-foreground transition-all duration-200 group-hover:brightness-110 group-hover:shadow-[0_0_18px_-2px_hsl(var(--primary)/0.7)]">
-            <Plus className="h-3 w-3" />
-            {t("Add", "Ajouter")}
+            {item.displayOnly ? (
+              <Eye className="h-3 w-3" />
+            ) : (
+              <Plus className="h-3 w-3" />
+            )}
+            {item.displayOnly ? t("View", "Consulter", "Ver") : t("Add", "Ajouter", "Añadir")}
           </span>
         </span>
       </button>
