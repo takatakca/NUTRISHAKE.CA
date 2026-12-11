@@ -43,8 +43,16 @@ export function ItemSheet({
       ? "tel:" + restaurantLocation.support.directPhone
       : null;
   const referenceOrderLabel = restaurantLocation.ordering.uberEats
-    ? t("Rebuild your order on Uber Eats", "Recréer la commande sur Uber Eats", "Recrear el pedido en Uber Eats")
-    : t("Call to confirm availability", "Appeler pour confirmer la disponibilité", "Llama para confirmar disponibilidad");
+    ? t(
+        "Rebuild your order on Uber Eats",
+        "Recréer la commande sur Uber Eats",
+        "Recrear el pedido en Uber Eats",
+      )
+    : t(
+        "Call to confirm availability",
+        "Appeler pour confirmer la disponibilité",
+        "Llama para confirmar disponibilidad",
+      );
   const referenceOrderNote = t(
     "Reference menu only. Items, options, prices and availability at this kitchen have not been confirmed in its ordering account. Nothing is transferred to Uber Eats; rebuild your order there or call the restaurant.",
     "Menu de référence seulement. Les articles, options, prix et disponibilités de cette cuisine n’ont pas été confirmés dans son compte de commande. Aucun article n’est transféré à Uber Eats; recréez votre commande sur la plateforme ou appelez le restaurant.",
@@ -155,7 +163,6 @@ export function ItemSheet({
                 : t("Price not published for this item.", "Prix non publié pour cet item.")}
             </p>
           )}
-
 
           {groups.length > 0 && (
             <div className="mt-6 space-y-6">
