@@ -76,13 +76,17 @@ function OrderPage() {
     if (search.category) setActiveCategory(search.category);
     if (search.q) setQuery(search.q);
     if (search.item) {
-      const item = menuRepository.getItem(search.item);
+      // Resolve a deep link through the selected kitchen's customer-facing view;
+      // never show a different kitchen's raw Clover price/options.
+      const item = menuRepository.getItems(locationId).find((candidate) => candidate.id === search.item);
       if (item) {
         setSelected(item);
         setActiveCategory(item.categoryId);
+      } else {
+        setSelected(null);
       }
     }
-  }, [search.category, search.item, search.q]);
+  }, [search.category, search.item, search.q, locationId]);
 
   const clearDeepLink = () => {
     if (search.item || search.category || search.q) {
