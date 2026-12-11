@@ -78,7 +78,9 @@ function OrderPage() {
     if (search.item) {
       // Resolve a deep link through the selected kitchen's customer-facing view;
       // never show a different kitchen's raw Clover price/options.
-      const item = menuRepository.getItems(locationId).find((candidate) => candidate.id === search.item);
+      const item = menuRepository
+        .getItems(locationId)
+        .find((candidate) => candidate.id === search.item);
       if (item) {
         setSelected(item);
         setActiveCategory(item.categoryId);
