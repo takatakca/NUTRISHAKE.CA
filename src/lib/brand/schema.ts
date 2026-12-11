@@ -1,6 +1,7 @@
 /**
- * schema.org for a franchise brand: one Restaurant per kitchen (same NAP as the Google profiles), the brand's Menu
- * with every dish and its price, opening hours, and sameAs links to its Google profile and live delivery-app pages.
+ * schema.org for a franchise brand: one Restaurant per kitchen, the shared brand menu,
+ * approved opening hours, and sameAs links to verified profiles and live delivery-app pages.
+ * Prices are intentionally omitted from the shared menu graph because they are not verified per kitchen.
  */
 import {
   KITCHENS,
@@ -33,9 +34,6 @@ function menuItemLd(origin: string, item: MenuItem) {
     name: item.nameFr,
     ...(item.descriptionFr ? { description: item.descriptionFr } : {}),
     ...(item.image ? { image: abs(origin, item.image) } : {}),
-    ...(item.price !== null
-      ? { offers: { "@type": "Offer", price: item.price.toFixed(2), priceCurrency: "CAD" } }
-      : {}),
   };
 }
 
