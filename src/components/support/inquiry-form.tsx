@@ -30,11 +30,13 @@ export function InquiryForm({ roles }: { roles?: readonly Role[] }) {
       );
   const role = roles?.[roleIndex]?.[lang].t;
   const body = [
-    `${t("Name", "Nom", "Nombre")}: ${name.trim()}` ,
-    `${t("Email", "Courriel", "Correo electrónico")}: ${email.trim()}` ,
+    `${t("Name", "Nom", "Nombre")}: ${name.trim()}`,
+    `${t("Email", "Courriel", "Correo electrónico")}: ${email.trim()}`,
     ...(role ? [`${t("Role area", "Domaine de poste", "Área de interés")}: ${role}`] : []),
     ...(city.trim()
-      ? [`${t("Location of interest", "Emplacement d’intérêt", "Ubicación de interés")}: ${city.trim()}`]
+      ? [
+          `${t("Location of interest", "Emplacement d’intérêt", "Ubicación de interés")}: ${city.trim()}`,
+        ]
       : []),
     ...(message.trim()
       ? [`${t("Message", "Message", "Mensaje")}: ${message.trim().replace(/\r?\n/g, "\r\n")}`]
@@ -99,7 +101,9 @@ export function InquiryForm({ roles }: { roles?: readonly Role[] }) {
       />
       {roles ? (
         <>
-          <label htmlFor="inquiry-role">{t("Role area", "Domaine de poste", "Área de interés")}</label>
+                    <label htmlFor="inquiry-role">
+            {t("Role area", "Domaine de poste", "Área de interés")}
+          </label>
           <select
             id="inquiry-role"
             className={field}
@@ -145,8 +149,16 @@ export function InquiryForm({ roles }: { roles?: readonly Role[] }) {
         className="press-tap mt-1 bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
       >
         {roles
-          ? t("Prepare employment inquiry", "Préparer une demande d’emploi", "Preparar consulta de empleo")
-          : t("Prepare franchise inquiry", "Préparer une demande de franchise", "Preparar consulta de franquicia")}
+          ? t(
+              "Prepare employment inquiry",
+              "Préparer une demande d’emploi",
+              "Preparar consulta de empleo",
+            )
+          : t(
+              "Prepare franchise inquiry",
+              "Préparer une demande de franchise",
+              "Preparar consulta de franquicia",
+            )}
       </button>
       {ready && (
         <div className="min-w-0 space-y-3 border border-border bg-card p-4">
