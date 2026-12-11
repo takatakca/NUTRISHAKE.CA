@@ -1,7 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import { Minus, Phone, Plus, ShoppingBag, Trash2, X } from "lucide-react";
-import { usePPP, useSelectedLocation } from "@/context/ppp-store";
+import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { canOrder } from "@/config/locations";
 import { menuRepository } from "@/lib/menu-repository";
 import { cartTotals, selectionLabels } from "@/lib/cart";
 import { marketplaceChannels } from "@/lib/channels";
@@ -18,6 +19,8 @@ export function CartPanel() {
     usePPP();
   const navigate = useNavigate();
   const location = useSelectedLocation();
+  const restaurantLocation = useSelectedRestaurantLocation();
+  const directCheckoutAvailable = canOrder(restaurantLocation);
   const totals = cartTotals(cart);
   const marketplaces = marketplaceChannels(location, mode).filter((c) => c.href);
   const dialogRef = useRef<HTMLElement>(null);
@@ -156,8 +159,8 @@ export function CartPanel() {
             )}
             <p className="mt-2 text-xs text-muted-foreground">
               {t(
-                "Taxes, delivery and any fees are confirmed by the restaurant when the order is placed.",
-                "Taxes, livraison et frais sont confirmés par le restaurant au moment de la commande.",
+                "Taxes, delivery and any fees are confirmed by the order channel you choose.",
+                "Les taxes, la livraison et les frais sont confirmés par le canal de commande choisi.",
               )}
             </p>
 
@@ -174,17 +177,27 @@ export function CartPanel() {
               </span>
             </div>
 
-            <button
-              onClick={() => {
-                track("cart_checkout_continued", { mode, lines: cart.length });
-                closeCart();
-                void navigate({ to: "/checkout" });
-              }}
-              className="cta-motion mt-4 w-full bg-primary px-5 py-4 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
-              style={{ boxShadow: "var(--shadow-glow)" }}
-            >
-              {t("Continue", "Continuer", "Continuar")}
-            </button>
+            {directCheckoutAvailable ? (
+              <button
+                onClick={() => {
+                  track("cart_checkout_continued", { mode, lines: cart.length });
+                  closeCart();
+                  void navigate({ to: "/checkout" });
+                }}
+                className="cta-motion mt-4 w-full bg-primary px-5 py-4 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+                style={{ boxShadow: "var(--shadow-glow)" }}
+              >
+                {t("Continue", "Continuer", "Continuar")}
+              </button>
+            ) : (
+              <p className="mt-4 border border-border bg-background p-3 text-xs text-muted-foreground" role="status">
+                {t(
+                  "This is a reference list for Saint-Léonard. Your items are not transferred to Uber Eats; rebuild your order there or call the restaurant. Marketplace prices may differ.",
+                  "Cette liste sert de référence pour Saint-Léonard. Les articles ne sont pas transférés à Uber Eats; refaites votre commande sur la plateforme ou appelez le restaurant. Les prix peuvent différer.",
+                  "Esta lista es solo de referencia para Saint-Léonard. Los artículos no se transfieren a Uber Eats; vuelve a crear tu pedido allí o llama al restaurante. Los precios pueden variar.",
+                )}
+              </p>
+            )}
             <p className="mt-2 text-center text-[0.6rem] uppercase tracking-widest text-muted-foreground">
               {t(
                 "Review your details next — payment is confirmed with the restaurant.",
