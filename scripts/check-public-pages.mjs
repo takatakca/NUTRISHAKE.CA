@@ -89,7 +89,7 @@ console.log("Verified privacy and data deletion pages and absence of unapproved 
 
 const homepage = await (await read("/")).text();
 const homepageSchemaMatch = homepage.match(
-  /<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/i,
+  /<script type="application\/ld\+json">([\s\S]*?)<\/script>/i,
 );
 assert.ok(homepageSchemaMatch, "homepage missing JSON-LD");
 const homepageSchema = JSON.parse(homepageSchemaMatch[1]);
