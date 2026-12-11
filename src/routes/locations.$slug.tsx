@@ -53,16 +53,15 @@ export const Route = createFileRoute("/locations/$slug")({
                   ...(loc.openingHours
                     ? {
                         openingHoursSpecification: Object.entries(loc.openingHours).flatMap(
-                          ([day, ranges]) =>
-                            ranges.map(({ opens, closes }) => ({
+                          ([day, ranges]) => {
+                            const schemaDay = day.charAt(0).toUpperCase() + day.slice(1);
+                            return ranges.map(({ opens, closes }) => ({
                               "@type": "OpeningHoursSpecification",
-                              dayOfWeek:
-                                "https://schema.org/" +
-                                day.charAt(0).toUpperCase() +
-                                day.slice(1),
+                              dayOfWeek: "https://schema.org/" + schemaDay,
                               opens,
                               closes,
-                            })),
+                            }));
+                          },
                         ),
                       }
                     : {}),
