@@ -93,10 +93,13 @@ const homepageSchemaMatch = homepage.match(
 );
 assert.ok(homepageSchemaMatch, "homepage missing JSON-LD");
 const homepageSchema = JSON.parse(homepageSchemaMatch[1]);
-const homepageRestaurants = homepageSchema["@graph"]?.filter(
-  (node) => node["@type"] === "Restaurant",
-) ?? [];
-assert.equal(homepageRestaurants.length, 2, "homepage schema must describe the two configured kitchens");
+const homepageRestaurants =
+  homepageSchema["@graph"]?.filter((node) => node["@type"] === "Restaurant") ?? [];
+assert.equal(
+  homepageRestaurants.length,
+  2,
+  "homepage schema must describe the two configured kitchens",
+);
 const schemaAddresses = homepageRestaurants.map((restaurant) => restaurant.address.streetAddress);
 assert.ok(schemaAddresses.some((address) => /6280.*Somerled/i.test(address)));
 assert.ok(schemaAddresses.some((address) => /5839.*Jean-Talon/i.test(address)));
