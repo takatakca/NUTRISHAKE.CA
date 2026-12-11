@@ -238,7 +238,6 @@ export const locations: Location[] = [
   },
 ];
 
-
 /** True when a product may appear in the browsing menu for this selected kitchen. */
 export function isMenuVisibleAtLocation(item: MenuItem, locationId: string | null) {
   return !locationId || (item.menuLocationIds ?? item.locationIds).includes(locationId);
@@ -260,6 +259,7 @@ export function menuItemForLocation(item: MenuItem, locationId: string | null): 
     displayOnly: true,
   };
 }
+
 export function categoryById(id: string) {
   return categories.find((c) => c.id === id);
 }
