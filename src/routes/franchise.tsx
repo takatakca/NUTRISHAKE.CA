@@ -82,7 +82,10 @@ function FranchisePage() {
               {t("Preliminary inquiry", "Demande préliminaire")}
             </p>
             <h2 className="mt-2 font-display text-4xl uppercase leading-[0.9] sm:text-5xl">
-              {t("Tell us what you would like to discuss", "Dites-nous ce que vous souhaitez discuter")}
+              {t(
+                "Tell us what you would like to discuss",
+                "Dites-nous ce que vous souhaitez discuter",
+              )}
             </h2>
           </Reveal>
           <InquiryForm />
