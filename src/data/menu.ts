@@ -54,7 +54,12 @@ export interface MenuItem {
   compareAtPrice?: number | null;
   isAvailable: boolean;
   badges: Array<"popular" | "new" | "deal">;
+  /** Locations allowed to accept this item through the order engine (strict server-side sales allow-list). */
   locationIds: string[];
+  /** Optional locations where the item may be displayed for reference even when not orderable there. */
+  menuLocationIds?: string[];
+  /** A location-scoped view flag; never persist this as a server-side order entitlement. */
+  displayOnly?: boolean;
   /** Clover's option groups for this item (min / max and option prices from Clover). */
   modifierGroups?: ModifierGroup[];
   /**
@@ -146,7 +151,11 @@ export const menuItems: MenuItem[] = brandItems.map((generated) => {
       ...(popularSet.has(i.id) ? (["popular"] as const) : []),
       ...(i.compareAtPrice ? (["deal"] as const) : []),
     ] as MenuItem["badges"],
-    locationIds: [NDG, SAINT_LEONARD],
+    // NDG is the only kitchen with a verified Clover checkout. Saint-Léonard
+    // may browse the brand catalogue, but its inventory, modifiers and prices
+    // must be confirmed in its merchant account before direct sale is enabled.
+    locationIds: [NDG],
+    menuLocationIds: [NDG, SAINT_LEONARD],
   };
 });
 
@@ -165,7 +174,7 @@ export const offers: Offer[] = trioItem
         price: trioItem.price,
         image: trioItem.image,
         compareAtPrice: null,
-        locationIds: [NDG, SAINT_LEONARD],
+        locationIds: [NDG],
         modes: ["pickup", "delivery"],
         startsAt: null,
         endsAt: null,
@@ -229,6 +238,28 @@ export const locations: Location[] = [
   },
 ];
 
+
+/** True when a product may appear in the browsing menu for this selected kitchen. */
+export function isMenuVisibleAtLocation(item: MenuItem, locationId: string | null) {
+  return !locationId || (item.menuLocationIds ?? item.locationIds).includes(locationId);
+}
+
+/**
+ * Return a customer-facing menu view. A browse-only location receives no
+ * price or Clover modifier data borrowed from another kitchen.
+ */
+export function menuItemForLocation(item: MenuItem, locationId: string | null): MenuItem {
+  if (!locationId || item.locationIds.includes(locationId)) {
+    return { ...item, displayOnly: false };
+  }
+  return {
+    ...item,
+    price: null,
+    compareAtPrice: null,
+    modifierGroups: [],
+    displayOnly: true,
+  };
+}
 export function categoryById(id: string) {
   return categories.find((c) => c.id === id);
 }
