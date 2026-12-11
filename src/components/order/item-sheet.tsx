@@ -155,11 +155,7 @@ export function ItemSheet({
                 : t("Price not published for this item.", "Prix non publié pour cet item.")}
             </p>
           )}
-          {displayOnly && (
-            <p className="mt-3 border border-border bg-background p-3 text-xs text-muted-foreground" role="status">
-              {referenceOrderNote}
-            </p>
-          )}
+
 
           {groups.length > 0 && (
             <div className="mt-6 space-y-6">
