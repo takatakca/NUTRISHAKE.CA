@@ -65,3 +65,15 @@ Dépôt lu, catalogue v3 converti (198 fiches, 19 catégories, vérifié), site 
 - Correction sécurité : le code Clover exige PostgreSQL durable pour le chemin de paiement en production et retourne 503 si DATABASE_URL manque; la mémoire est réservée au sandbox. Aucune DB de production n'a été testée ou certifiée.
 - Arbitrages Matt nécessaires : 10 vs 16 vs 198 entrées de menu, Hochelaga vs 2 cuisines, heures et prix pickup. NS-16 (recettes/portions/ingrédients/allergènes par plat) reste à obtenir. Ne rien inventer.
 - Drive indisponible sur le compte Free; pas de synchronisation Drive. Aucun paiement, achat, commande, fusion, déploiement ou courriel de fin. Statut global non finalisé.
+
+
+## Reprise — 11 décembre 2026 (candidate head e1eec907)
+
+- Le candidat CI e1eec907978e90069f0fa76b604178ba1cf8bba2 est vert sur push et PR : build Nitro, TypeScript, lint, tests sécurité/commandes/marque/intégrations, navigateur desktop/mobile et PostgreSQL CI isolé. PR #3 reste draft/open/unmerged.
+- Modèle menu : NDG seul dans `locationIds` (autorisation serveur de vendre). Saint-Léonard est affiché dans `menuLocationIds` comme référence uniquement; `price`, `compareAtPrice` et `modifierGroups` sont retirés, CTA lecture seule, aucune ligne n'est ajoutée au panier; offre tarifée NDG uniquement. Search/deep-link/panier respectent ce périmètre. N'affaiblir pas le validateur serveur.
+- Page d'attente nutrishake.ca toujours publique. Aucun Coolify SHA LIVE identifié.
+- ON2GO publie NDG 16–3 et Saint-Léonard 9–21; pppmtl.com/marques/nutrishake publie Saint-Léonard 11–23; Uber Eats SL indique 11–23 mais la livraison n'est pas disponible pour l'adresse testée. Les catalogues varient (ON2GO 10, page de marque 16 dont 6 sur appel, Uber Eats des catégories génériques). Corriger uniquement via les consoles marchandes après vérification propriétaire.
+- Hochelaga reste non publié jusqu'à décision formelle. Uber Eats Manager (2 magasins), DoorDash Merchant Portal (NDG), Clover Online Ordering (NDG), Coolify et accès secrets/DB/backup/rollback restent manquants.
+- Google Drive est `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`; notes Drive non lues/non écrites. Faire activer le connecteur par l'administrateur avant synchronisation.
+- Aucun email/draft envoyé ou créé, aucune commande/achat/paiement/réservation, aucun merge, déploiement, DNS, base LIVE, reset ou suppression.
+- Statut : **EN COURS — NON FINALISÉ — aucun 100 % LIVE**.
