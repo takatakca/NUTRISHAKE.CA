@@ -7,7 +7,7 @@ const NDG = "loc-ndg-somerled";
 const SAINT_LEONARD = "loc-saint-leonard";
 
 describe("Nutrition Shake multi-location menu", () => {
-  it("publishes the same verified brand menu to NDG and Saint-Léonard", () => {
+  it("shows the brand catalogue at both kitchens but keeps Saint-Léonard reference-only", () => {
     const ndgItems = menuRepository
       .getItems(NDG)
       .map((item) => item.id)
@@ -16,11 +16,32 @@ describe("Nutrition Shake multi-location menu", () => {
       .getItems(SAINT_LEONARD)
       .map((item) => item.id)
       .sort();
+    const ndgMenu = menuRepository.getItems(NDG);
+    const saintLeonardMenu = menuRepository.getItems(SAINT_LEONARD);
 
     expect(ndgItems.length).toBeGreaterThan(0);
     expect(saintLeonardItems).toEqual(ndgItems);
     expect(menuItems.every((item) => item.locationIds.includes(NDG))).toBe(true);
-    expect(menuItems.every((item) => item.locationIds.includes(SAINT_LEONARD))).toBe(true);
+    expect(menuItems.every((item) => !item.locationIds.includes(SAINT_LEONARD))).toBe(true);
+    expect(menuItems.every((item) => item.menuLocationIds?.includes(NDG))).toBe(true);
+    expect(menuItems.every((item) => item.menuLocationIds?.includes(SAINT_LEONARD))).toBe(true);
+    expect(ndgMenu.every((item) => item.displayOnly === false)).toBe(true);
+    expect(saintLeonardMenu.every((item) => item.displayOnly === true)).toBe(true);
+    expect(saintLeonardMenu.every((item) => item.price === null && item.compareAtPrice === null)).toBe(true);
+    expect(saintLeonardMenu.every((item) => (item.modifierGroups ?? []).length === 0)).toBe(true);
+  });
+
+  it("searches the Saint-Léonard reference menu without exposing NDG prices or options", () => {
+    const results = menuRepository.search({
+      query: "poulet",
+      language: "fr",
+      locationId: SAINT_LEONARD,
+    });
+
+    expect(results.items.length).toBeGreaterThan(0);
+    expect(results.items.every((item) => item.displayOnly === true)).toBe(true);
+    expect(results.items.every((item) => item.price === null)).toBe(true);
+    expect(results.items.every((item) => (item.modifierGroups ?? []).length === 0)).toBe(true);
   });
 
   it("keeps the marketplace-only Saint-Léonard ordering handoff truthful", () => {
@@ -46,9 +67,11 @@ describe("Nutrition Shake multi-location menu", () => {
     expect(canOrder(saintLeonard!)).toBe(false);
   });
 
-  it("limits the configured two-salad offer to the two verified kitchens", () => {
+  it("keeps the priced two-salad offer limited to the verified NDG kitchen", () => {
     expect(offers).toHaveLength(1);
-    expect(offers[0]?.locationIds).toEqual([NDG, SAINT_LEONARD]);
+    expect(offers[0]?.locationIds).toEqual([NDG]);
+    expect(menuRepository.getOffers(NDG)).toHaveLength(1);
+    expect(menuRepository.getOffers(SAINT_LEONARD)).toHaveLength(0);
   });
 
   it("does not publish Hochelaga while its operating status remains unresolved", () => {
