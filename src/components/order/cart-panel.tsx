@@ -75,7 +75,9 @@ export function CartPanel() {
               {cart.map((line, i) => {
                 const item = menuRepository.getItem(line.itemId);
                 const name = item ? (lang === "fr" ? item.nameFr : item.nameEn) : line.itemId;
-                const options = selectionLabels(item, line.selections ?? {}, lang === "fr");
+                const options = directCheckoutAvailable
+                  ? selectionLabels(item, line.selections ?? {}, lang === "fr")
+                  : [];
                 return (
                   <li
                     key={line.lineId}
@@ -90,7 +92,7 @@ export function CartPanel() {
                             {options.join(" · ")}
                           </p>
                         )}
-                        {line.instructions && (
+                        {directCheckoutAvailable && line.instructions && (
                           <p className="mt-1 text-xs text-muted-foreground">
                             “{line.instructions}”
                           </p>
