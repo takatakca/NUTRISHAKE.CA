@@ -42,12 +42,6 @@ function extraItemLd(item: ExtraItem) {
   return {
     "@type": "MenuItem",
     name: item.nameFr,
-    offers: item.sizes.map((size) => ({
-      "@type": "Offer",
-      ...(size.labelFr ? { name: size.labelFr } : {}),
-      price: size.price.toFixed(2),
-      priceCurrency: "CAD",
-    })),
   };
 }
 
