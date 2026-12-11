@@ -87,6 +87,22 @@ assert.doesNotMatch(franchiseHtml, /proven kitchen model|loyal customer base|inv
 assert.deepEqual(await (await read("/.well-known/assetlinks.json")).json(), []);
 console.log("Verified privacy and data deletion pages and absence of unapproved Android links.");
 
+const homepage = await (await read("/")).text();
+const homepageSchemaMatch = homepage.match(
+  /<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/i,
+);
+assert.ok(homepageSchemaMatch, "homepage missing JSON-LD");
+const homepageSchema = JSON.parse(homepageSchemaMatch[1]);
+const homepageRestaurants = homepageSchema["@graph"]?.filter(
+  (node) => node["@type"] === "Restaurant",
+) ?? [];
+assert.equal(homepageRestaurants.length, 2, "homepage schema must describe the two configured kitchens");
+const schemaAddresses = homepageRestaurants.map((restaurant) => restaurant.address.streetAddress);
+assert.ok(schemaAddresses.some((address) => /6280.*Somerled/i.test(address)));
+assert.ok(schemaAddresses.some((address) => /5839.*Jean-Talon/i.test(address)));
+assert.doesNotMatch(JSON.stringify(homepageSchema), /Hochelaga/i);
+console.log("Verified homepage JSON-LD for NDG and Saint-Léonard only.");
+
 const menu = await (await read("/menu")).text();
 const productPhotos = new Set(
   [...menu.matchAll(/\/menu\/clover\/([A-Z0-9]{13})-(?:400|1200)\.webp/g)].map((m) => m[1]),
