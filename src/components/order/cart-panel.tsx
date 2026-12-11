@@ -245,7 +245,8 @@ export function CartPanel() {
               {t("Clear order", "Vider la commande")}
             </button>
           </div>
-        )}   </aside>
+        )}
+      </aside>
     </div>
   );
 }
