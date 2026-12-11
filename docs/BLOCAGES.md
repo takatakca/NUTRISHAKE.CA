@@ -79,3 +79,15 @@ La branche de travail reprend main be5f84b3 comme second parent. Les notes du 9 
 Le [catalogue maître v3](https://docs.google.com/document/d/1ge1qSMsteDoOkhwZL5BKeH34U7-dCFww/edit?usp=drivesdk&ouid=108479586114715400999&rtpof=true&sd=true) et reference/static-v3/data/catalogue.json donnent 3,89 $ pour un taco, 9,67 $ pour trois en succursale et 11,60 $ pour trois sur les plateformes. Le fichier src/data/clover/inventory.snapshot.json, extrait du 29 octobre, affiche 3,89 $ plus 7,50 $ pour trois, soit 11,39 $ et un écart de 1,72 $ au comptoir. Vérifier dans le compte marchand actuel l’article 9VT50FXQ4RFA6, le groupe N3C7C0C4376MM et le choix KCT7TDAPGYYB4. Aucun prix Clover n’a été modifié.
 
 Le filtre commun au navigateur et au calcul serveur écarte ce choix si son total de base diffère de 967 cents. Il ne réécrit aucun montant. Le taco à l’unité et les autres produits conservent leurs options. Un ancien panier contenant le choix en écart doit être refusé. Vérifier le tarif direct avec Matt, puis actualiser l’extrait Clover et les tests avant réouverture du format. Les deux autres ensembles de variantes contrôlés concordent avec le prix en succursale du catalogue, soit cinq grandes salades et le sous-marin de 14 pouces. Les dix prix de base correspondent également.
+
+
+## Reprise — 11 décembre 2026 (candidate head e1eec907)
+
+- Le candidat CI e1eec907978e90069f0fa76b604178ba1cf8bba2 est vert sur push et PR : build Nitro, TypeScript, lint, tests sécurité/commandes/marque/intégrations, navigateur desktop/mobile et PostgreSQL CI isolé. PR #3 reste draft/open/unmerged.
+- Modèle menu : NDG seul dans `locationIds` (autorisation serveur de vendre). Saint-Léonard est affiché dans `menuLocationIds` comme référence uniquement; `price`, `compareAtPrice` et `modifierGroups` sont retirés, CTA lecture seule, aucune ligne n'est ajoutée au panier; offre tarifée NDG uniquement. Search/deep-link/panier respectent ce périmètre. N'affaiblir pas le validateur serveur.
+- Page d'attente nutrishake.ca toujours publique. Aucun Coolify SHA LIVE identifié.
+- ON2GO publie NDG 16–3 et Saint-Léonard 9–21; pppmtl.com/marques/nutrishake publie Saint-Léonard 11–23; Uber Eats SL indique 11–23 mais la livraison n'est pas disponible pour l'adresse testée. Les catalogues varient (ON2GO 10, page de marque 16 dont 6 sur appel, Uber Eats des catégories génériques). Corriger uniquement via les consoles marchandes après vérification propriétaire.
+- Hochelaga reste non publié jusqu'à décision formelle. Uber Eats Manager (2 magasins), DoorDash Merchant Portal (NDG), Clover Online Ordering (NDG), Coolify et accès secrets/DB/backup/rollback restent manquants.
+- Google Drive est `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`; notes Drive non lues/non écrites. Faire activer le connecteur par l'administrateur avant synchronisation.
+- Aucun email/draft envoyé ou créé, aucune commande/achat/paiement/réservation, aucun merge, déploiement, DNS, base LIVE, reset ou suppression.
+- Statut : **EN COURS — NON FINALISÉ — aucun 100 % LIVE**.
