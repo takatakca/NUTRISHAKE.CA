@@ -9,6 +9,8 @@ import {
   type MenuItem,
   type Offer,
   type OrderMode,
+  isMenuVisibleAtLocation,
+  menuItemForLocation,
 } from "@/data/menu";
 import { searchMenu, type SearchResults } from "@/lib/search";
 import { featuredItemIds, mostOrderedItemIds } from "@/data/collections.generated";
@@ -52,9 +54,9 @@ export interface MenuRepository {
 }
 
 function availableItems(locationId: string | null) {
-  return staticItems.filter(
-    (i) => i.isAvailable && (!locationId || i.locationIds.includes(locationId)),
-  );
+  return staticItems
+    .filter((item) => item.isAvailable && isMenuVisibleAtLocation(item, locationId))
+    .map((item) => menuItemForLocation(item, locationId));
 }
 
 /** Deterministic "complete your order" pairings, by category. Real catalog only. */
