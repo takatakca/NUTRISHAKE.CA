@@ -170,7 +170,10 @@ export function PPPProvider({ children }: { children: ReactNode }) {
         }
         // A storefront selection is authoritative for menu filtering too. This
         // also repairs sessions saved before the two location IDs were linked.
-        if (stored.selectedLocationId && locations.some((l) => l.id === stored.selectedLocationId)) {
+        if (
+          stored.selectedLocationId &&
+          locations.some((l) => l.id === stored.selectedLocationId)
+        ) {
           stored.locationId = stored.selectedLocationId;
         }
         // Always reconcile historical localStorage against today's Clover-backed catalog.
