@@ -141,3 +141,36 @@ Dépôt lu, catalogue v3 converti (198 fiches, 19 catégories, vérifié), site 
 - Aucun email ou brouillon, aucune commande/achat/paiement/réservation, aucun accès à des secrets, aucune action Coolify/marketplace/DNS/DB de production, aucun merge ou déploiement.
 - **EN COURS — NON FINALISÉ — pas de certification 100 % LIVE.** Les deux CI vérifiées sont vertes, mais le domaine sert encore la page d’attente et les blocages opérateur/propriétaire ci-dessus empêchent la validation de bout en bout.
 - Prochaine action exécutable dès réception de l’accès Coolify en lecture : relever le SHA réellement servi et comparer avec le candidat CI; vérifier les routes et assets en HTTPS; produire la preuve de recette, backup restaurable et rollback. Ne pas annoncer « terminé » avant ces preuves et arbitrages.
+
+
+## Vérification reprise — 11 décembre 2026, 12 h 27 HNE
+
+### État GitHub et CI — têtes relues après les notes précédentes
+- `main` reste à `f5b03a47c20f3401a76c32971ccac352b2f1c95a`; tête PR `feat/clone-pppmtl` reste à `d08fe82f5b5d6c243be1ddf8aced6dc332ca2b4d`.
+- PR #3 reste `open`, `draft=true`, `merged=false`, `mergeable=false`; aucun merge commit. Sa tête est `d08fe82f5b5d6c243be1ddf8aced6dc332ca2b4d`, la base enregistrée est `663624a702378cabce588712f187544ee8a40141`.
+- Comparaison de `main` à la branche PR : historique `diverged`, PR en avance de **88** commits et en retard de **9** commits; merge base `663624a702378cabce588712f187544ee8a40141`. État GitHub `dirty`. Ne pas forcer l’update branch ni fusionner sans réconciliation explicite, résolution des conflits et revue du diff complet.
+- CI `main` : Finalisation CI run #68, ID `48836287729`, événement `push`, terminé `success`; job `build` réussi. https://github.com/takatakca/NUTRISHAKE.CA/actions/runs/48836287729
+- CI PR head : Nutrition Shake CI run #142, ID `48836292432`, événement `push`, terminé `success`; les deux jobs « PostgreSQL schema and tenant isolation » et « Typecheck, lint, tests and server build » sont `success`. https://github.com/takatakca/NUTRISHAKE.CA/actions/runs/48836292432
+- Recherche de run événement `pull_request` attaché au SHA PR exact : aucun résultat distinct. Ne pas qualifier le run #142 de run `pull_request`; c’est un run `push`. CI verte sur la tête documentaire ≠ application déployée ou validée en production.
+
+### Déploiement et workflows — lecture seule
+- Lecture des workflows YAML de `main` et de `feat/clone-pppmtl` : les workflows accessibles sont des jobs CI/build/tests et tests PostgreSQL isolés; aucun job de publication Coolify ou de déploiement production n’y est défini.
+- Aucun accès Coolify ni preuve externe du projet déployé, de la branche/SHA réellement servis, des logs de production, des secrets, de la base LIVE ou des sauvegardes n’est disponible dans cette session. Ceci ne permet pas d’affirmer qu’aucun déploiement manuel n’existe; cela signifie qu’aucun déploiement vérifiable n’est prouvé.
+- Le tableau GitHub Deployments n’a pas pu être consulté par le lecteur utilisé. Aucun SHA LIVE ou identifiant de déploiement vérifié n’a été obtenu.
+
+### Preuve publique LIVE — 11 décembre
+- Consultation de `https://nutrishake.ca/` : page « Nutrition Shake », sous-titre « Salades protéinées et options santé — Montréal », message « Notre nouveau site arrive bientôt » et liens « Voir le menu et commander » / « See the menu and order » vers ON2GO. Le domaine racine ne sert donc pas la nouvelle application démontrée par la PR à la lecture du jour. Source consultée : https://nutrishake.ca/
+- Les URLs `/healthz` et `/menu/` ne sont pas accessibles via le lecteur web. C’est une limite de lecture, pas une preuve de code HTTP 404 ou 5xx. Aucun SHA d’application n’est exposé publiquement par ces tests.
+
+### Accès tiers et actions bloquées
+1. **Opérateur Coolify** : fournir l’URL d’instance et autoriser la lecture de la ressource qui dessert `nutrishake.ca`, ou fournir un export expurgé avec nom de ressource, dernier état/date de déploiement, branche et SHA réellement déployés, domaines apex/www, logs build/start/runtime et informations DNS/TLS. Ne jamais publier de valeurs secrètes. Ensuite contrôler présence des variables nécessaires, service PostgreSQL/migrations, sauvegarde restaurable et plan de rollback.
+2. **Réconciliation PR** : le responsable Git doit décider de l’intégration entre `main` et `feat/clone-pppmtl`, résoudre les changements divergents (88 en avance / 9 en retard), préserver le contenu des deux lignes, examiner le diff complet puis relancer CI; garder la PR non fusionnée en attendant cette revue.
+3. **Comptes marchands** : fournir lecture autorisée de Clover Online Ordering pour NDG et Saint-Léonard, Uber Eats Manager pour les deux vitrines, et DoorDash Merchant Portal NDG (`27510307`). Vérifier produits, modificateurs, prix, taxes, heures et zones. Ne pas activer DoorDash Saint-Léonard (`33596565`) sans autorisation explicite.
+4. **Décisions propriétaire** : confirmer 10/16/198 éléments de menu, emplacements et statut d’Hochelaga, horaires, règle de prix de cueillette; fournir recettes, portions, ingrédients, allergènes, validations légales et images officielles. Ne rien inventer.
+5. **Google Drive** : connecteur re-vérifié : `DISABLED_BY_ADMIN`, politique `NOT_AVAILABLE`, `installed=false`. L’administrateur doit activer le connecteur et accorder l’accès au dossier officiel avant lecture puis mise à jour. Aucun document Drive n’a été lu ou écrit; aucune synchronisation Drive n’est revendiquée.
+
+### Statut et non-actions
+- Statut : **EN COURS — NON FINALISÉ — pas de certification 100 % LIVE**. CI #68 et #142 vertes, mais racine publique en page d’attente, PR divergente/non fusionnable et Coolify/production non vérifiables.
+- Aucun courriel ou brouillon, aucune commande/achat/paiement/réservation, aucune donnée personnelle approuvée ou partagée, aucun secret consulté, aucune action sur les comptes marchands, DNS, Coolify ou DB de production; aucun merge, déploiement ou reset.
+- Prochaine action concrète : obtenir la lecture Coolify / export expurgé, identifier le SHA réellement servi, puis tester en HTTPS les routes et assets, effectuer la recette LIVE, et vérifier la sauvegarde restaurable et le rollback. Ne pas déclarer finalisé avant preuve end-to-end.
+
