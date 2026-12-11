@@ -29,7 +29,9 @@ export function FranchiseCareers() {
           <h2 className="font-display text-4xl uppercase leading-[0.86] sm:text-6xl lg:text-7xl">
             {t("Ask about a possible franchise", "Renseignez-vous sur une éventuelle franchise")}
             <br />
-            <span className="text-flame">{t("Franchise inquiries", "Renseignements sur la franchise")}</span>
+            <span className="text-flame">
+              {t("Franchise inquiries", "Renseignements sur la franchise")}
+            </span>
           </h2>
           <p className="max-w-md text-sm text-muted-foreground">
             {t(
