@@ -18,17 +18,28 @@ export function InquiryForm({ roles }: { roles?: readonly Role[] }) {
   const [ready, setReady] = useState(false);
   const draft = useRef<HTMLAnchorElement>(null);
   const subject = roles
-    ? t("Job application", "Candidature", "Candidatura")
-    : t("Franchise inquiry", "Demande de franchise", "Consulta de franquicia");
+    ? t(
+        "Employment inquiry — Nutrition Shake",
+        "Demande d’emploi — Nutrition Shake",
+        "Consulta de empleo — Nutrition Shake",
+      )
+    : t(
+        "Preliminary franchise inquiry — Nutrition Shake",
+        "Demande préliminaire de renseignements sur la franchise — Nutrition Shake",
+        "Consulta preliminar de franquicia — Nutrition Shake",
+      );
   const role = roles?.[roleIndex]?.[lang].t;
   const body = [
-    name.trim(),
-    email.trim(),
-    role || city.trim(),
-    message.trim().replace(/\r?\n/g, "\r\n"),
-  ]
-    .filter(Boolean)
-    .join("\r\n");
+    `${t("Name", "Nom", "Nombre")}: ${name.trim()}` ,
+    `${t("Email", "Courriel", "Correo electrónico")}: ${email.trim()}` ,
+    ...(role ? [`${t("Role area", "Domaine de poste", "Área de interés")}: ${role}`] : []),
+    ...(city.trim()
+      ? [`${t("Location of interest", "Emplacement d’intérêt", "Ubicación de interés")}: ${city.trim()}`]
+      : []),
+    ...(message.trim()
+      ? [`${t("Message", "Message", "Mensaje")}: ${message.trim().replace(/\r?\n/g, "\r\n")}`]
+      : []),
+  ].join("\r\n");
   const draftUrl =
     "mailto:" +
     pppBusiness.email +
@@ -52,11 +63,17 @@ export function InquiryForm({ roles }: { roles?: readonly Role[] }) {
       }}
     >
       <p id="inquiry-instructions" className="text-muted-foreground">
-        {t(
-          "Prepare a draft here, then open it in your email app to review and send it yourself. This form does not send anything.",
-          "Préparez un brouillon ici, puis ouvrez-le dans votre messagerie pour le relire et l’envoyer vous-même. Ce formulaire ne transmet rien.",
-          "Prepara un borrador aquí y ábrelo en tu aplicación de correo para revisarlo y enviarlo. Este formulario no envía nada.",
-        )}
+        {roles
+          ? t(
+              "The role areas shown are not confirmed vacancies. This form only prepares an email draft; nothing is sent until you open, review and send it yourself.",
+              "Les domaines de poste affichés ne sont pas des postes vacants confirmés. Ce formulaire prépare seulement un brouillon; rien n’est transmis avant que vous l’ouvriez, le relisiez et l’envoyiez vous-même.",
+              "Las áreas de empleo no son vacantes confirmadas. Este formulario solo prepara un borrador; no se envía nada hasta que lo abras, revises y envíes tú mismo.",
+            )
+          : t(
+              "This is an exploratory inquiry only. Franchise availability and terms are not published here. This form only prepares an email draft; nothing is sent until you open, review and send it yourself.",
+              "Cette demande est exploratoire. La disponibilité et les conditions de franchise ne sont pas publiées ici. Le formulaire prépare seulement un brouillon; rien n’est transmis avant que vous l’ouvriez, le relisiez et l’envoyiez vous-même.",
+              "Esta consulta es exploratoria. La disponibilidad y las condiciones de franquicia no se publican aquí. Este formulario solo prepara un borrador; no se envía nada hasta que lo abras, revises y envíes tú mismo.",
+            )}
       </p>
       <label htmlFor="inquiry-name">{t("Full name", "Nom complet", "Nombre completo")}</label>
       <input
@@ -82,7 +99,7 @@ export function InquiryForm({ roles }: { roles?: readonly Role[] }) {
       />
       {roles ? (
         <>
-          <label htmlFor="inquiry-role">{t("Role", "Poste", "Puesto")}</label>
+          <label htmlFor="inquiry-role">{t("Role area", "Domaine de poste", "Área de interés")}</label>
           <select
             id="inquiry-role"
             className={field}
@@ -96,43 +113,40 @@ export function InquiryForm({ roles }: { roles?: readonly Role[] }) {
             ))}
           </select>
         </>
-      ) : (
-        <>
-          <label htmlFor="inquiry-city">
-            {t(
-              "City or region of interest (optional)",
-              "Ville ou région d’intérêt (facultatif)",
-              "Ciudad o región de interés (opcional)",
-            )}
-          </label>
-          <input
-            id="inquiry-city"
-            maxLength={100}
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            className={field}
-          />
-          <label htmlFor="inquiry-message">
-            {t("Message (optional)", "Message (facultatif)", "Mensaje (opcional)")}
-          </label>
-          <textarea
-            id="inquiry-message"
-            maxLength={800}
-            value={message}
-            rows={4}
-            onChange={(e) => setMessage(e.target.value)}
-            className={field}
-          />
-        </>
-      )}
+      ) : null}
+      <label htmlFor="inquiry-city">
+        {t(
+          "Location of interest (optional)",
+          "Emplacement d’intérêt (facultatif)",
+          "Ubicación de interés (opcional)",
+        )}
+      </label>
+      <input
+        id="inquiry-city"
+        maxLength={100}
+        value={city}
+        onChange={(e) => setCity(e.target.value)}
+        className={field}
+      />
+      <label htmlFor="inquiry-message">
+        {t("Message (optional)", "Message (facultatif)", "Mensaje (opcional)")}
+      </label>
+      <textarea
+        id="inquiry-message"
+        maxLength={800}
+        value={message}
+        rows={4}
+        onChange={(e) => setMessage(e.target.value)}
+        className={field}
+      />
       <button
         type="submit"
         aria-describedby="inquiry-instructions"
         className="press-tap mt-1 bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
       >
         {roles
-          ? t("Prepare application", "Préparer la candidature", "Preparar candidatura")
-          : t("Prepare inquiry", "Préparer la demande", "Preparar consulta")}
+          ? t("Prepare employment inquiry", "Préparer une demande d’emploi", "Preparar consulta de empleo")
+          : t("Prepare franchise inquiry", "Préparer une demande de franchise", "Preparar consulta de franquicia")}
       </button>
       {ready && (
         <div className="min-w-0 space-y-3 border border-border bg-card p-4">
