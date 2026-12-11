@@ -1,0 +1,44 @@
+{
+  "name": "Nutrition Shake",
+  "short_name": "Nutrition Shake",
+  "description": "Commandez salades protéinées, plats végétariens et breuvages chez Nutrition Shake, Notre-Dame-de-Grâce et Saint-Léonard.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c6355",
+  "theme_color": "#0c6355",
+  "lang": "fr-CA",
+  "categories": [
+    "food",
+    "shopping"
+  ],
+  "icons": [
+    {
+      "src": "/icons/nutrishake-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/nutrishake-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Order now",
+      "url": "/order"
+    },
+    {
+      "name": "Full menu",
+      "url": "/menu"
+    },
+    {
+      "name": "Deals",
+      "url": "/offers"
+    }
+  ]
+}
