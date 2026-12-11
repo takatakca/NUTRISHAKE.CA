@@ -20,16 +20,16 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/menu")({
   head: () => ({
     meta: [
-      { title: "Full Menu — Nutrition Shake NDG | Protein Salads & Drinks" },
+      { title: "Nutrition Shake Menu Montréal | Protein Salads & Vegetarian Options" },
       {
         name: "description",
         content:
-          "Browse every Nutrition Shake NDG category in one clean grid: protein salads, a salad trio, a vegetarian sub, tacos and drinks.",
+          "Browse Nutrition Shake protein salads, a vegetarian sub, black bean tacos and drinks. Choose a Montréal location to view its ordering options.",
       },
-      { property: "og:title", content: "Full Menu — Nutrition Shake NDG" },
+      { property: "og:title", content: "Nutrition Shake Menu | Montréal" },
       {
         property: "og:description",
-        content: "One grid per category. Every product, every option, ready to order.",
+        content: "Explore the verified Nutrition Shake menu and choose the ordering channel available at your location.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
