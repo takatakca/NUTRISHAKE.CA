@@ -53,9 +53,17 @@ export interface MenuRepository {
   findMenuItems(input: FindMenuItemsInput): MenuItem[];
 }
 
+/**
+ * A verified kitchen must respect its own inventory availability. A reference-only
+ * kitchen may browse the configured menu without inheriting another kitchen's stock.
+ */
 function availableItems(locationId: string | null) {
   return staticItems
-    .filter((item) => item.isAvailable && isMenuVisibleAtLocation(item, locationId))
+    .filter((item) => {
+      if (!isMenuVisibleAtLocation(item, locationId)) return false;
+      const referenceOnly = locationId !== null && !item.locationIds.includes(locationId);
+      return referenceOnly || item.isAvailable;
+    })
     .map((item) => menuItemForLocation(item, locationId));
 }
 
