@@ -50,6 +50,19 @@ export const Route = createFileRoute("/locations/$slug")({
                     addressCountry: "CA",
                   },
                   hasMap: loc.google.listingUrl ?? loc.google.directionsUrl ?? undefined,
+                  ...(loc.openingHours
+                    ? {
+                        openingHoursSpecification: Object.entries(loc.openingHours).flatMap(
+                          ([day, ranges]) =>
+                            ranges.map(({ opens, closes }) => ({
+                              "@type": "OpeningHoursSpecification",
+                              dayOfWeek: "https://schema.org/" + day.charAt(0).toUpperCase() + day.slice(1),
+                              opens,
+                              closes,
+                            })),
+                        ),
+                      }
+                    : {}),
                 }),
               },
             ]
