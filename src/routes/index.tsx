@@ -26,14 +26,9 @@ import { PromoTicker } from "@/components/marketing/promo-ticker";
 import { FranchiseCareers } from "@/components/home/franchise-careers";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePPP } from "@/context/ppp-store";
-import { businessJsonLd, pppBusiness } from "@/config/business";
 import { canonicalUrl } from "@/config/site";
-import { useBrand } from "@/context/brand";
-import { currentBrand, currentOrigin } from "@/lib/brand/current";
+import { currentBrand } from "@/lib/brand/current";
 import { brandJsonLd } from "@/lib/brand/schema";
-import { itemForClover } from "@/lib/brand/facts";
-import { brandSeo } from "@/lib/brand/facts";
-import type { Brand } from "@/config/brands";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -51,7 +46,7 @@ function pppHomeHead() {
         content:
           "Explore protein salads, vegetarian options and drinks at Nutrition Shake in NDG and Saint-Léonard, Montréal. Choose a location to view its ordering options.",
       },
-      { property: "og:title", content: "Nutrition Shake NDG | Salades protéinées · Breuvages" },
+      { property: "og:title", content: "Nutrition Shake Montréal | Salades protéinées · Breuvages" },
       {
         property: "og:description",
         content:
@@ -62,7 +57,7 @@ function pppHomeHead() {
       { property: "og:url", content: canonicalUrl("/") },
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/") }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(businessJsonLd()) }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(brandJsonLd(currentBrand())) }],
   };
 }
 
