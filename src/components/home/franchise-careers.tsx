@@ -27,21 +27,21 @@ export function FranchiseCareers() {
             {t("Franchise", "Franchise")}
           </p>
           <h2 className="font-display text-4xl uppercase leading-[0.86] sm:text-6xl lg:text-7xl">
-            {t("Bring Nutrition Shake to", "Amenez Nutrition Shake dans")}
+            {t("Ask about a possible franchise", "Renseignez-vous sur une éventuelle franchise")}
             <br />
-            <span className="text-flame">{t("your city", "votre ville")}</span>
+            <span className="text-flame">{t("Franchise inquiries", "Renseignements sur la franchise")}</span>
           </h2>
           <p className="max-w-md text-sm text-muted-foreground">
             {t(
-              "A proven kitchen system, a brand people already crave, and a digital ordering ecosystem built to scale — multi-location today, growing tomorrow.",
-              "Un système de cuisine éprouvé, une marque déjà désirée et un écosystème de commande numérique bâti pour croître — multi-emplacements aujourd'hui, en expansion demain.",
+              "Franchise availability, territories and terms are not published here. Send an exploratory inquiry to request current information.",
+              "La disponibilité, les territoires et les conditions de franchise ne sont pas publiés ici. Envoyez une demande exploratoire pour obtenir les renseignements à jour.",
             )}
           </p>
           <Link
             to="/franchise"
             className="cta-motion press-tap mt-1 inline-flex items-center gap-2 bg-primary px-6 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
           >
-            {t("Explore franchising", "Explorer la franchise")}
+            {t("Ask about a franchise", "Demander des renseignements")}
             <ArrowUpRight className="cta-arrow h-4 w-4" />
           </Link>
         </Reveal>
@@ -66,8 +66,8 @@ export function FranchiseCareers() {
               </h2>
               <p className="mt-2 max-w-sm text-sm text-muted-foreground">
                 {t(
-                  "Kitchen, counter and delivery roles across our Montréal locations.",
-                  "Postes en cuisine, au comptoir et en livraison dans nos emplacements montréalais.",
+                  "Ask about current hiring needs. The role areas shown on the careers page are not confirmed vacancies.",
+                  "Renseignez-vous sur les besoins d’embauche actuels. Les domaines affichés sur la page Carrières ne sont pas des postes vacants confirmés.",
                 )}
               </p>
             </div>
@@ -75,7 +75,7 @@ export function FranchiseCareers() {
               to="/careers"
               className="cta-motion press-tap inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
             >
-              {t("See open roles", "Voir les postes")}
+              {t("Ask about opportunities", "Se renseigner sur les possibilités")}
               <ArrowUpRight className="cta-arrow h-4 w-4" />
             </Link>
           </div>
