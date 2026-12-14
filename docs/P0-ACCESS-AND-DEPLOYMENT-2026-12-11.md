@@ -18,7 +18,7 @@ Target branch: `feat/clone-pppmtl` (PR #3, draft; do not merge until release app
 
 ## 2. Coolify / hosting access required (P0: temporary homepage)
 
-Current public behavior: `https://nutrishake.ca/` still displays the holding page. No production deployment SHA for PR #3 is established.
+Historical statement superseded on 2026-12-14: the public root is currently readable as the Nutrition Shake site and /order, but no production deployment SHA for PR #3 is established. See the dated correction below.
 
 An authorized operator needs to provide or open, in the existing approved account:
 1. The Coolify instance URL and the exact project/resource/service for `nutrishake.ca` (not just a general server dashboard).
@@ -497,3 +497,8 @@ Status remains **EN COURS — NON FINALISÉ** until the target Coolify deploymen
 ### Statut et non-actions
 - **EN COURS — NON FINALISÉ — le site public est accessible; aucune preuve 100 % LIVE de SHA et de commande payée/durable/transmise en cuisine.** Le menu public reste désaligné avec les référentiels; les plateformes externes ont des incohérences; Coolify, PostgreSQL LIVE, secrets, webhook, sauvegarde/restore/rollback et compte Drive restent non vérifiés ou bloqués.
 - Aucun courriel ni brouillon, achat/abonnement, panier modifié, commande, paiement, checkout, réservation, partage de donnée personnelle ou secret consulté. Aucun changement Coolify, marketplace, DNS ou DB LIVE; aucun merge ou déploiement. Les domaines inntime.ca et Délices d'Aden n'ont pas été consultés ni modifiés.
+ 
+## Correction of public status — 2026-12-14
+The earlier sentence in this runbook saying the public root “still displays the holding page” is historical and superseded. The latest accessible public-reader snapshot on 2026-12-14 shows a live Nutrition Shake-branded homepage and /order page (193 menu items / 17 categories). However, the public pages surface chicken-and-fries combo packs, pizza, sub sandwiches, poutine, shawarma and other mixed-cuisine products while the brand description focuses on protein salads, vegetarian meals and drinks. This is an actual customer-facing brand/catalogue mismatch to resolve with Matt; no catalogue changes were made.
+The latest public-root copy is stamped as crawled two days earlier by the reader, and the reader could not access /healthz or /api/public/clover-menu. Therefore do not interpret page visibility as live uptime, deployment identity or Clover availability. The build-time health endpoint only returns a release SHA when a valid SOURCE_COMMIT/GITHUB_SHA/git HEAD was injected; verify exact SHA through the authorized Coolify operator. The clover-menu source deliberately returns HTTP 503 when live inventory cannot be fetched.
+Reference: https://nutrishake.ca/ and https://nutrishake.ca/order (14 Dec reader pass).
