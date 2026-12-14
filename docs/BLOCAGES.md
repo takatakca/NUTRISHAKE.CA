@@ -451,3 +451,32 @@ Claim / périmètre : Nutrition Shake est revendiqué comme seul projet de cette
 - Le handoff précédent contient explicitement des entrées nommées Cycles 1, 3, 4, 5 et 6; aucun titre distinct « Cycle 2 » n'a été retrouvé et aucun cycle manquant n'est inventé. Les cinq contrôles nouveaux 7 à 11 s'ajoutent à ces cinq cycles documentés : au moins dix cycles indépendants sont donc explicitement traçables (1 et 3–11).
 - Statut : EN COURS — NON FINALISÉ — PAS DE CERTIFICATION 100 % LIVE. Ces observations ne prennent pas la place de Matt, de l'administrateur Drive, de l'opérateur Coolify, du marchand ou du relecteur Git.
 - Attestation textuelle : Taktak, opérateur de reprise sous l'autorité permanente de Matt. La signature n'est pas cryptographique; les commits de notes ne sont pas présentés comme GitHub Verified.
+
+
+## Addendum de continuité — reprise Nutrition Shake, seconde passe — 14 décembre 2026
+
+Le claim existant « successeur — slot 15/15 » est prolongé sans création d'un claim parallèle. Les quinze contrôles complémentaires sont détaillés dans docs/REPRISE-2026-12-14.md (cycles 12–26), suivis du blocage Drive et de la seconde vérification.
+
+### Faits revalidés
+- Refs GitHub : main 0bede7daed33a17e881383e26c879c874886dcc5; feat/clone-pppmtl ede3b12636214cf2392de6add311e10bc13321aa.
+- PR #3 : open/draft/not merged/mergeable=false; 766 fichiers; compare diverged, 98 ahead / 30 behind, merge-base 663624a702378cabce588712f187544ee8a40141; 0 reviews formelles et 0 commentaires inline de revue.
+- CI exacte : main run #89 / 49301761803 success; PR-head push run #152 / 49231810277 success; aucun run pull_request séparé retourné pour le SHA PR; ces jobs sont isolés, pas LIVE.
+- Public aujourd'hui : nutrishake.ca et /order présentent 193 / 17; la page affiche poulet frit, pizza, sous-marins, poutines, shawarma/taouk, quesadillas et « Appeler BMBD », alors que le descriptif de marque parle de salades protéinées, végétarien et breuvages. Panier 0 / 0,00 $; aucune commande.
+- Référentiels concurrents : main catalogue 198 / 19; PR dix IDs Clover; main trois emplacements vs deux présentés/configurés sur le site/PR. Adresse Hochelaga H1W 3E4 dans issue #1 vs H1W 2E6 dans README/data main.
+- Canaux publics NDG : Uber Eats publie H4B 2V5 et 16 h 30–03 h 15; la page DoorDash 27510307 affiche 2,9/5 (10+), « Marque virtuelle » et 00 h 00–02 h 35 / 11 h 00–23 h 05. Pages côté client seulement; aucun contrôle marchand.
+- README dit « aucune dépendance » alors que package.json déclare pg et nodemailer. Le builder contient canonical/meta/robots/OpenGraph/JSON-LD et sitemap/robots; pas d'og:image observé. Le serveur statique ajoute nosniff/no-referrer/X-Frame-Options, GET/HEAD, garde path-traversal et timeout 15s; CSP/HSTS non observés dans ce fichier.
+- /healthz, /api/public/clover-menu, /robots.txt, /sitemap.xml n'ont pas donné de réponse exploitable au lecteur web. Aucun HTTP 404 ou 503 n'est inféré. La chaîne de code « Live Clover menu unavailable » n'est qu'un corps de réponse 503 conditionnel, non reçu en LIVE.
+- Google Drive reste exactement DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false; recherches Library zéro résultat; aucune lecture, écriture, relecture ou synchronisation Drive.
+- Coolify : aucun accès, SHA servi, log runtime, DB LIVE, backup/restore ou rollback obtenu; aucun connecteur Coolify dédié disponible dans la recherche effectuée. Aucun 503 Coolify/limite temporaire rencontré à citer.
+- Aucun mail/draft, achat, commande/paiement, secret, changement Coolify/DB/DNS/marketplace, merge ou déploiement.
+
+### Décisions / actions bloquantes
+1. Matt approuve le menu/SKU/prix/options, les cuisines, adresses/heures, produits/allergènes/recettes/photos/légal.
+2. Admin rend Drive disponible; propriétaire autorise le dossier; ensuite seulement lecture/sync/contrôle de retour.
+3. Opérateur Coolify fournit un export strictement lecture seule, expurgé, avec SHA réellement servi et réponses HTTP runtime.
+4. Opérateur DB vérifie rôle/migrations/backup/rollback sans changer la production.
+5. Opérateur marchand vérifie Clover et les canaux après décision Matt.
+6. Relecteur Git examine 766 fichiers et réconcilie 98/30; PR reste draft/open.
+7. Aucune publication avant revalidation et autorisation explicite.
+
+**EN COURS — NON FINALISÉ — aucune preuve 100 % LIVE.**
