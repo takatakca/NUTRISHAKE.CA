@@ -9,6 +9,7 @@ const J = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const company = J('data/company.json');
 const catalogue = J('data/catalogue.json');
 const orderLinks = J('data/order-links.json');
+const shoppingCentres = J('data/locations-72.public.json');
 
 // Pages où le snippet « appel en cours » est obligatoire (aucune pour l'instant : site sans connexion/paiement).
 const SENSITIVE_PAGES = new Set(['connexion', 'paiement', 'confirmation-commande']);
@@ -93,7 +94,14 @@ pages['/emplacements/'] = layout({
   path: '/emplacements/', page: 'emplacements',
   title: `Emplacements — ${company.brand}`, desc: `Adresses et heures des restaurants ${company.brand} à Montréal.`,
   extraHead: jsonLd(),
-  body: `<h1>Emplacements</h1><div class="grid">${company.locations.map((l) => `<div class="card"><h2>${esc(l.name)}</h2><address>${esc(addr(l))}</address><p>${esc(company.hours.label)}</p><p><a href="tel:${company.phone_tel}">${esc(company.phone)}</a></p>${orderBlock(l)}</div>`).join('')}</div>`,
+  body: `<h1>Emplacements</h1><div class="grid">${company.locations.map((l) => `<div class="card"><h2>${esc(l.name)}</h2><address>${esc(addr(l))}</address><p>${esc(company.hours.label)}</p><p><a href="tel:${company.phone_tel}">${esc(company.phone)}</a></p>${orderBlock(l)}</div>`).join('')}</div>
+<section aria-labelledby="centres-commerciaux" lang="fr-CA">
+<h2 id="centres-commerciaux">Centres commerciaux</h2>
+<ul class="grid" style="list-style:none;padding:0">
+${shoppingCentres.centres.map((centre) => `<li class="card"><h3>${esc(centre.name)}</h3><p class="muted">${esc(centre.region)}</p><p>${esc(centre.address)}, ${esc(centre.city)} (${esc(centre.province)}) ${esc(centre.postalCode)}</p></li>`).join('')}
+</ul>
+<p>${shoppingCentres.pendingCount} autres emplacements à confirmer.</p>
+</section>`,
 });
 
 pages['/contact/'] = layout({

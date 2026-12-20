@@ -59,6 +59,26 @@ test('liens de commande par cuisine et canal', () => {
   }
 });
 
+test('répertoire public : 67 adresses confirmées et un compte pour les cinq restantes', () => {
+  const directory = JSON.parse(read('data/locations-72.public.json'));
+  assert.deepEqual(Object.keys(directory).sort(), ['centres', 'pendingCount']);
+  assert.equal(directory.centres.length, 67);
+  assert.equal(new Set(directory.centres.map((centre) => centre.id)).size, 67);
+  assert.equal(directory.pendingCount, 5);
+  for (const centre of directory.centres) {
+    assert.deepEqual(Object.keys(centre).sort(), [
+      'address', 'city', 'id', 'name', 'postalCode', 'province', 'region',
+    ]);
+    assert.ok(centre.name && centre.address && centre.postalCode, centre.name);
+  }
+
+  const html = read('dist/emplacements/index.html');
+  const section = html.match(/<section aria-labelledby="centres-commerciaux"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section);
+  assert.equal((section.match(/<li class="card">/g) ?? []).length, 67);
+  assert.ok(section.includes('5 autres emplacements à confirmer.'));
+});
+
 test('contraintes de stack : ni WordPress, ni MongoDB, dépendances PostgreSQL et SMTP uniquement, aucun mode test', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.deepEqual(Object.keys(pkg.dependencies).sort(), ['nodemailer', 'pg']);
