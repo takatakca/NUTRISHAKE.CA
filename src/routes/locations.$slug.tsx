@@ -313,7 +313,7 @@ function LocationDetailPage() {
         </div>
       </main>
       <PPPFooter />
-      <MobileOrderBar />
+      <MobileOrderBar locationDetails />
       <SearchOverlay />
       <LocationSheet />
       <OrderSheet />

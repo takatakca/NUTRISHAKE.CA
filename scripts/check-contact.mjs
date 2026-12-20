@@ -135,6 +135,34 @@ try {
         }),
       ),
     );
+    if (viewport.width === 390) {
+      for (const [slug, address, canOrderDirect] of [
+        ["ndg", "6280", true],
+        ["saint-leonard", "5839", false],
+      ]) {
+        const path = "/locations/" + slug;
+        await page.goto(origin + path);
+        await page.waitForFunction(() => document.documentElement.lang === "es");
+        await page.locator('nav button[aria-haspopup="dialog"]').click();
+        const options = page.getByRole("dialog", { name: "Order your way" });
+        await options.waitFor();
+        assert.equal(new URL(page.url()).pathname, path);
+        assert.ok((await options.innerText()).includes(address));
+        assert.equal(
+          await options.getByRole("button", { name: /Order direct with Nutrition Shake/ }).count(),
+          Number(canOrderDirect),
+        );
+        assert.equal(
+          await page.evaluate(
+            () => JSON.parse(localStorage.getItem("ppp.session.v1")).selectedLocationId,
+          ),
+          "loc-saint-leonard",
+        );
+        await options.getByRole("button", { name: "Close" }).click();
+        await options.waitFor({ state: "hidden" });
+      }
+      console.log("Verified mobile order options for both storefronts without changing selection");
+    }
     for (const route of ["/order", "/checkout"]) {
       await page.goto(origin + route);
       await page.locator("main[data-direct-unavailable]").waitFor();

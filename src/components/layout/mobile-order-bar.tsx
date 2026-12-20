@@ -8,9 +8,24 @@ import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
  * The single app-quality bottom dock: Order, Menu, Offers, Account or Help.
  * Nothing else floats on mobile so ordering stays the dominant target.
  */
-export function MobileOrderBar() {
-  const { mode, t } = usePPP();
+export function MobileOrderBar({ locationDetails = false }: { locationDetails?: boolean }) {
+  const { mode, openOrderSheet, t } = usePPP();
   const store = useSelectedRestaurantLocation();
+  const orderable = canOrder(store);
+  const orderClassName =
+    "press-tap flex min-h-11 min-w-[8.5rem] flex-col items-center justify-center gap-0.5 bg-primary px-4 py-2 text-primary-foreground focus-ppp";
+  const orderContent = (
+    <>
+      <ShoppingBag className="h-4 w-4" />
+      <span className="font-display text-base uppercase leading-none">
+        {!orderable
+          ? t("Options", "Options", "Opciones")
+          : mode === "pickup"
+            ? t("Order pickup", "Cueillette", "Recoger")
+            : t("Order delivery", "Livraison", "Entrega")}
+      </span>
+    </>
+  );
 
   const tabs = [
     { to: "/menu", label: t("Menu", "Menu", "Menú"), icon: Utensils },
@@ -26,21 +41,25 @@ export function MobileOrderBar() {
       className="fixed inset-x-0 bottom-0 z-[55] border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
       <div className="flex items-stretch">
-        <Link
-          {...(canOrder(store)
-            ? { to: "/order" as const }
-            : { to: "/locations/$slug" as const, params: { slug: store.slug } })}
-          className="press-tap flex min-h-11 min-w-[8.5rem] flex-col items-center justify-center gap-0.5 bg-primary px-4 py-2 text-primary-foreground focus-ppp"
-        >
-          <ShoppingBag className="h-4 w-4" />
-          <span className="font-display text-base uppercase leading-none">
-            {!canOrder(store)
-              ? t("Options", "Options", "Opciones")
-              : mode === "pickup"
-                ? t("Order pickup", "Cueillette", "Recoger")
-                : t("Order delivery", "Livraison", "Entrega")}
-          </span>
-        </Link>
+        {locationDetails ? (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={openOrderSheet}
+            className={orderClassName}
+          >
+            {orderContent}
+          </button>
+        ) : (
+          <Link
+            {...(orderable
+              ? { to: "/order" as const }
+              : { to: "/locations/$slug" as const, params: { slug: store.slug } })}
+            className={orderClassName}
+          >
+            {orderContent}
+          </Link>
+        )}
         {tabs.map((tab) => (
           <Link
             key={tab.to}
