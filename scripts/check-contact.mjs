@@ -146,6 +146,25 @@ try {
         }),
       ),
     );
+    await page.goto(origin + "/contact");
+    await page.waitForFunction(() => document.documentElement.lang === "es");
+    const contact = page.locator("main");
+    const saintLeonard = contact.getByRole("button", { name: "Saint-Léonard", exact: true });
+    const ndg = contact.getByRole("button", { name: "Notre-Dame-de-Grâce", exact: true });
+    assert.equal(await saintLeonard.getAttribute("aria-pressed"), "true");
+    assert.ok((await contact.innerText()).includes("5839 Rue Jean-Talon E"));
+    await ndg.click();
+    assert.equal(await ndg.getAttribute("aria-pressed"), "true");
+    assert.equal(await saintLeonard.getAttribute("aria-pressed"), "false");
+    assert.ok((await contact.innerText()).includes("6280"));
+    assert.equal(
+      await page.evaluate(
+        () => JSON.parse(localStorage.getItem("ppp.session.v1")).selectedLocationId,
+      ),
+      "loc-saint-leonard",
+    );
+    console.log("Verified saved storefront and local contact selection at width " + viewport.width);
+
     if (viewport.width === 390) {
       for (const [slug, address, canOrderDirect] of [
         ["ndg", "6280", true],

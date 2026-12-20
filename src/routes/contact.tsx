@@ -8,7 +8,7 @@ import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { pppBusiness } from "@/config/business";
-import { usePPP } from "@/context/ppp-store";
+import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { locationSocial, restaurantLocations } from "@/config/locations";
 import { CallbackSheet } from "@/components/support/callback-sheet";
 import { canonicalUrl } from "@/config/site";
@@ -41,10 +41,11 @@ type GeneralTopic = "brand" | "franchise" | "careers" | "press";
 function ContactPage() {
   const { t } = usePPP();
   const [topic, setTopic] = useState<Topic>("location");
-  const [locSlug, setLocSlug] = useState(restaurantLocations[0]!.slug);
+  const selectedLocation = useSelectedRestaurantLocation();
+  const [locSlug, setLocSlug] = useState<string | null>(null);
   const [generalTopic, setGeneralTopic] = useState<GeneralTopic>("brand");
 
-  const location = restaurantLocations.find((l) => l.slug === locSlug) ?? restaurantLocations[0]!;
+  const location = restaurantLocations.find((l) => l.slug === locSlug) ?? selectedLocation;
   const social = locationSocial(location);
 
   const generalLabels: Record<GeneralTopic, { en: string; fr: string }> = {
@@ -112,8 +113,9 @@ function ContactPage() {
                     key={l.slug}
                     type="button"
                     onClick={() => setLocSlug(l.slug)}
+                    aria-pressed={location.slug === l.slug}
                     className={`press-tap border px-3 py-2.5 text-left font-display text-sm uppercase leading-tight focus-ppp ${
-                      locSlug === l.slug
+                      location.slug === l.slug
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border text-foreground hover:border-primary"
                     }`}
