@@ -111,6 +111,17 @@ try {
     assert.equal(await page.locator("main form").count(), 0);
     assert.ok(await page.locator('main a[href="/offers"]').count());
     assert.doesNotMatch(await page.locator("main").innerText(), /\b(null|undefined|NaN)\b/i);
+    await page.goto(origin + "/locations");
+    const shoppingCentres = page.getByRole("region", { name: "Centres commerciaux" });
+    await shoppingCentres.waitFor();
+    assert.equal(await shoppingCentres.locator("li").count(), 67);
+    assert.ok((await shoppingCentres.innerText()).includes("5 autres emplacements à confirmer."));
+    assert.equal(
+      await shoppingCentres.getByRole("heading", { name: "Centre Eaton de Montréal" }).count(),
+      1,
+    );
+    assert.equal(await shoppingCentres.getByRole("link").count(), 0);
+    console.log("Verified the public shopping centre directory at width " + viewport.width);
     for (const [slug, uber, door] of [
       ["ndg", "WPKg3anaWiehMNhYpS4Y-Q", 1],
       ["saint-leonard", "jApp7hZnWqeo5n_bcHCV2g", 0],

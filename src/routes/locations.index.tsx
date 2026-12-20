@@ -10,6 +10,7 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePPP } from "@/context/ppp-store";
 import { canOrder, comingSoonLocations, openLocations, pastLocations } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
+import shoppingCentres from "../../data/locations-72.public.json";
 
 export const Route = createFileRoute("/locations/")({
   head: () => ({
@@ -67,6 +68,29 @@ function LocationsPage() {
           locations={pastLocations}
           badgeClass="border-border text-muted-foreground"
         />
+        <section aria-labelledby="shopping-centres" className="mt-10">
+          <h2 id="shopping-centres" className="font-display text-2xl uppercase leading-none">
+            {t("Shopping centres", "Centres commerciaux", "Centros comerciales")}
+          </h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {shoppingCentres.centres.map((centre) => (
+              <li key={centre.id} className="border border-border bg-card p-4">
+                <h3 className="font-display text-xl uppercase leading-tight">{centre.name}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{centre.region}</p>
+                <p className="mt-2 text-sm">
+                  {centre.address}, {centre.city} ({centre.province}) {centre.postalCode}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm text-muted-foreground">
+            {t(
+              `${shoppingCentres.pendingCount} more locations to be confirmed.`,
+              `${shoppingCentres.pendingCount} autres emplacements à confirmer.`,
+              `${shoppingCentres.pendingCount} ubicaciones más por confirmar.`,
+            )}
+          </p>
+        </section>
       </main>
       <PPPFooter />
       <MobileOrderBar />
