@@ -1,5 +1,66 @@
 # Blocages et décisions en attente — Nutrition Shake (nutrishake.ca)
 
+Mis à jour : 2026-12-05 — signé Taktak.
+
+## 🔴 Geste de Matt requis
+
+| Code | Sujet | Ce qu'il faut |
+|---|---|---|
+| NS-01 | Heures : conflit de sources | COMPANY-INFORMATION v3 (fichier maître) : 11:00–23:00 pour Nutrition Shake NDG. Les fiches d'annuaire du Drive indiquent NDG 16:00–03:00 et Saint-Léonard 10:00–23:00. Le site suit le fichier maître. **Confirmer.** |
+| NS-02 | Hochelaga 3583 rue Sainte-Catherine E | Le fichier « Blocages » du Drive dit « déménagement 3583 → 5839 partout ; 3583 en PAUSE », mais COMPANY-INFORMATION v3 liste encore Hochelaga. Le site affiche les 3 emplacements du fichier maître. **Garder ou retirer Hochelaga du site ?** |
+| NS-03 | Code postal Hochelaga | README disait H1W 3E4 ; fichier maître et fiche annuaire disent H1W 2E6. README corrigé vers le fichier maître. **Confirmer H1W 2E6.** |
+| NS-04 | Périmètre du menu | La règle dit « catalogue maître v3 seulement » : le site publie les 198 fiches (pizzas, poutines, tacos, salades, etc.), comme le flux Google Merchant déjà produit. Aucun frappé/shake propre à la marque n'y figure. **Confirmer que le site Nutrition Shake montre tout le catalogue ou un sous-ensemble.** |
+| NS-05 | Frappés « Attack », rafraîchissements, limonade, chocolat froid | Ils existent seulement dans la feuille Drive « Clover — articles à ajouter » (2026-12-05), prix lus sur l'ANCIEN menu en ligne O'Œuf, hors catalogue v3, deux lignes marquées « VÉRIFIER » (mûre petit = grand = 3,99 $). **Non publiés** sur le site : ajout seulement sur ordre de Matt avec prix confirmés. |
+
+## 🟡 En attente d'un tiers / d'un dossier
+
+| Code | Sujet | État |
+|---|---|---|
+| NS-10 | Déploiement | Coolify bloqué tant que le serveur n'est pas rétabli (Contabo, ticket 16240531435). Rien n'est déployé. |
+| NS-11 | Snippet fraude « appel en cours » | Paquet 18/18 détenu par Taktak ; fichier nutrishake.ca introuvable dans le Drive. Dépôt prévu : `snippets/appel-en-cours.html` (injecté automatiquement sur connexion / paiement / confirmation de commande). Le site actuel n'a aucune de ces pages. |
+| NS-12 | Photos officielles | Exports Canva finis (bannière jaune + titre) non disponibles dans cette session (aucune image copiée ni inventée). Le site fonctionne sans images. |
+| NS-13 | Liens de commande DoorDash / Uber | Registre des liens vérifiés non lu : `data/order-links.json` est à `null`, les boutons restent masqués. Seul le téléphone +1 450-999-4999 est proposé. |
+| NS-14 | Prix de base des fiches à formats | Ex. Pizza Napolitaine : base 10,00 $ + formats 10"/12"/14". Lu tel quel du catalogue ; à confirmer que la base représente bien un format réel (Bambino ?). |
+| NS-15 | Commande en ligne propre au site | Non construite (pas de déploiement, pas de test possible en LIVE, aucun paiement). Schéma PostgreSQL prêt dans `db/schema.sql`. |
+
+## 🟢 Fait
+Dépôt lu, catalogue v3 converti (198 fiches, 19 catégories, vérifié), site statique de 6 pages, tests (5/5), notes.
+
+
+## Mise à jour d'audit — 2026-12-10 17:00 EST
+- Google Drive indisponible sur le compte Free; ne pas utiliser de données Drive non lues.
+- Le dépôt possède deux pistes non convergées : `main` (site statique/catalogue 198 articles) et PR #3 `feat/clone-pppmtl` (refonte restaurant, brouillon non fusionné). La PR reste ouverte et non fusionnée; CI PR du commit `f16941fe9b0568296bd3fe78c9be94d29dad8b7a` réussie sur les deux jobs.
+- `main` : correction responsive appliquée au lien d'aide mobile dans `scripts/build-site.mjs` (commit `a0e43a99a426faeecb520a2d5d3cdf503e1b6b66`). CI run `48656704262` en cours au dernier contrôle; ne pas déclarer le défaut corrigé tant que le parcours navigateur n'est pas vert.
+- Source de marque publique récente : `https://www.pppmtl.com/marques/nutrishake` présente le menu restaurant (salades, trio, sous-marin, tacos, eau, Diet Pepsi) et des frappés/rafraîchissements/limonade/chocolat froid avec prix; elle ne donne pas de valeurs nutritives, recettes détaillées ou allergènes. À confirmer avant de remplacer le catalogue v3.
+- Conflit d'heures : le fichier maître `COMPANY-INFORMATION.md` indique Nutrition Shake NDG 11 h–23 h; la page de marque publique affiche NDG 16 h–3 h et Saint-Léonard 11 h–23 h, Hochelaga sur appel. STOP : demander à Matt l'arbitrage avant modification. Les heures ne doivent pas être devinées.
+- NS-16 toujours bloqué : cuisine/fabricant doit fournir portions, fiches nutritionnelles, ingrédients et allergènes approuvés. Aucune donnée ne peut être extrapolée des concurrents ou du menu seul.
+- Le livrable doit être confirmé : site de restaurant/menu ou fiche nutritionnelle de produit emballé. Les sources actuelles identifient un restaurant, pas un shake emballé distinct.
+- Production : domaine `nutrishake.ca` ne montre pas la refonte PR; Coolify/Contabo ticket `16240531435` toujours non résolu dans les preuves accessibles. Aucun déploiement, SHA LIVE, accès aux secrets/DB/SMTP de production, transaction réelle, backup/rollback ou test de restauration confirmé.
+- Statut : **EN COURS — NON FINALISÉ**. Courriel de clôture non envoyé.
+
+
+## Résultat de correction responsive — 2026-12-10 17:01 EST
+- La correction de `#site-help` mobile est validée par CI main run `48656704262` : **SUCCESS**, y compris Browser journey checks desktop et mobile (390×844). Build, tests, syntaxe, smoke HTTP isolé et PostgreSQL TLS isolé réussis.
+- La page publique `https://nutrishake.ca/` consultée aujourd'hui présente toujours un site « nouveau site bientôt » et le lien ON2GO; pas de déploiement du nouveau site.
+- Statut global inchangé : EN COURS — NON FINALISÉ, car PR #3 non fusionnée, données nutritionnelles absentes, conflits opérationnels et déploiement/production non vérifiés.
+
+
+## Audit de finalisation — 2026-12-10 17:21 EST
+- `main` commit observé `91d82782ec56acb09995d67147d6be3e7f5f29db` : CI run `48658653863` verte, y compris Browser journey desktop/mobile, build, tests et PostgreSQL TLS isolé.
+- PR #3 `feat/clone-pppmtl` : tête observée `fd5ae095667d29dccfe505f2f61340da8b22c90c`, toujours brouillon/non fusionnée; CI run `48660178679` verte sur les deux jobs.
+- Domaine `https://nutrishake.ca/` : HTTP 200 mais page d'attente « Notre nouveau site arrive bientôt », `noindex, follow`, renvoi ON2GO. Aucun SHA LIVE confirmé.
+- Coolify/Contabo : app liée au domaine, branche, SHA déployé, état du ticket `16240531435`, backup et rollback restent non confirmés. Blocage de déploiement non levé.
+- Benchmark 10 décembre : Mandy's (salade personnalisée Uber Eats 10 $, bol protéiné 21 $, signatures 16–25 $); concurrence locale visible : Green Glow, SmoothiesGo, Lucy's Salad Bar, Mandy's Westmount et HEAL Wellness. Différenciation possible : salades protéinées abordables et disponibilité tardive seulement après arbitrage des heures. Voir la relève `docs/REPRISE-2026-12-10.md`.
+- À ne pas publier avant décision/source : heures (11 h–23 h dans COMPANY-INFORMATION v3 vs 16 h–3 h sur la page de marque NDG), périmètre emplacements, 10 produits de marque vs 198 fiches catalogue générique, règle de cueillette, six boissons candidates et prix, social/Google, juridique, photos et données NS-16.
+- Sécurité : anneau anti-rejeu webhook process-local dans `src/lib/integration/core/webhook-security.ts`; l'idempotence durable transactionnelle reste requise avant paiement LIVE. `assetlinks.json` pointe `com.pppmtl.montrealhub`, package à confirmer.
+- Aucun secret de production, aucune connexion DB/SMTP/Clover LIVE, aucun test de transaction réelle, aucune restauration/rollback certifiés. Pas de fusion ni de déploiement.
+- Statut : **EN COURS — NON FINALISÉ**.
+
+
+## Relevés historiques du candidat TanStack
+
+Les constats du 6 au 10 décembre 2026 qui suivent concernent la refonte ouverte dans la PR nº 3. Les choix de catalogue et de publication demeurent soumis à la décision de Matt.
+
 Mis à jour : 2026-12-06 — signé Taktak.
 
 Le site est maintenant une **copie conforme du code de pppmtl.com** (TanStack Start, Clover, PostgreSQL), avec le nom, le logo-marque, les textes, le menu et les données de Nutrition Shake seulement. Ce qui est vérifié est en bas (« Vérifié »). Ce qui reste dépend d'un geste de Matt ou d'un tiers.
@@ -74,12 +135,12 @@ La branche de travail reprend main be5f84b3 comme second parent. Les notes du 9 
 - Arbitrages Matt nécessaires : 10 vs 16 vs 198 entrées de menu, Hochelaga vs 2 cuisines, heures et prix pickup. NS-16 (recettes/portions/ingrédients/allergènes par plat) reste à obtenir. Ne rien inventer.
 - Drive indisponible sur le compte Free; pas de synchronisation Drive. Aucun paiement, achat, commande, fusion, déploiement ou courriel de fin. Statut global non finalisé.
 
+
 ### NS-17 — Prix de trois tacos aux haricots noirs, 10 décembre 2026
 
 Le [catalogue maître v3](https://docs.google.com/document/d/1ge1qSMsteDoOkhwZL5BKeH34U7-dCFww/edit?usp=drivesdk&ouid=108479586114715400999&rtpof=true&sd=true) et reference/static-v3/data/catalogue.json donnent 3,89 $ pour un taco, 9,67 $ pour trois en succursale et 11,60 $ pour trois sur les plateformes. Le fichier src/data/clover/inventory.snapshot.json, extrait du 29 octobre, affiche 3,89 $ plus 7,50 $ pour trois, soit 11,39 $ et un écart de 1,72 $ au comptoir. Vérifier dans le compte marchand actuel l’article 9VT50FXQ4RFA6, le groupe N3C7C0C4376MM et le choix KCT7TDAPGYYB4. Aucun prix Clover n’a été modifié.
 
 Le filtre commun au navigateur et au calcul serveur écarte ce choix si son total de base diffère de 967 cents. Il ne réécrit aucun montant. Le taco à l’unité et les autres produits conservent leurs options. Un ancien panier contenant le choix en écart doit être refusé. Vérifier le tarif direct avec Matt, puis actualiser l’extrait Clover et les tests avant réouverture du format. Les deux autres ensembles de variantes contrôlés concordent avec le prix en succursale du catalogue, soit cinq grandes salades et le sous-marin de 14 pouces. Les dix prix de base correspondent également.
-
 
 ## Reprise — 11 décembre 2026 (candidate head e1eec907)
 
@@ -408,3 +469,89 @@ Le filtre commun au navigateur et au calcul serveur écarte ce choix si son tota
 ### Statut et non-actions
 - **EN COURS — NON FINALISÉ — le site public est accessible; aucune preuve 100 % LIVE de SHA et de commande payée/durable/transmise en cuisine.** Le menu public reste désaligné avec les référentiels; les plateformes externes ont des incohérences; Coolify, PostgreSQL LIVE, secrets, webhook, sauvegarde/restore/rollback et compte Drive restent non vérifiés ou bloqués.
 - Aucun courriel ni brouillon, achat/abonnement, panier modifié, commande, paiement, checkout, réservation, partage de donnée personnelle ou secret consulté. Aucun changement Coolify, marketplace, DNS ou DB LIVE; aucun merge ou déploiement. Les domaines inntime.ca et Délices d'Aden n'ont pas été consultés ni modifiés.
+
+## Addendum de reprise — contrôle public et connecteur Drive — 2026-12-14 03:14 America/Toronto
+
+- Contrôle du lecteur public de `https://nutrishake.ca/` : le snapshot accessible affiche 193 articles et 17 catégories; les raccourcis et plats mis en avant comprennent poutine, poulet frit, pizza, sous-marins, shawarma/taouk, burger, quesadillas et tacos. Le pied de page présente toutefois Nutrition Shake comme une offre de salades et repas légers/protéinés, avec sous-marin végétarien, tacos aux haricots noirs, frappés et rafraîchissements. Deux emplacements sont affichés (NDG et Saint-Léonard) et le pied de page annonce 11 h–23 h. L'écart de marque/catalogue est confirmé dans la présentation publique, sans que sa cause (catalogue multi-marques, mapping erroné ou snapshot périmé) soit prouvée.
+- Le lecteur public indique que le snapshot racine a été collecté environ deux jours avant ce contrôle. Les accès lecteur aux routes `/order`, `/healthz` et `/api/public/clover-menu` ont échoué sans statut HTTP exploitable. Ne pas en déduire que le serveur est hors ligne; SHA servi, disponibilité runtime et inventaire LIVE demeurent non vérifiés.
+- Recherche des connecteurs effectuée : Google Drive retourne exactement `status=DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. Aucun outil Drive utilisable n'est exposé. **Blocage exact : le connecteur Google Drive est désactivé par l'administrateur et sa politique d'installation est indisponible.** Aucun fichier Drive lu/écrit ni synchronisation effectuée.
+- Prochaines étapes indépendantes : obtenir de Matt une liste maître approuvée des SKU/catégories/prix/variantes Nutrition Shake et les décisions sur chaque plat hors marque; faire vérifier le mapping Clover NDG par un opérateur marchand autorisé; obtenir de l'opérateur Coolify un export strictement expurgé des secrets (service, dépôt, branche, SHA servi, état/timestamps et logs redacted) et la preuve /healthz; faire réactiver Google Drive par l'administrateur puis accorder l'accès au dossier officiel. Aucune altération de catalogue/production n'est autorisée avant ces preuves et décisions.
+- Aucun panier, article, commande, paiement, achat, courriel, accès aux secrets ni changement DNS/production. Statut : **EN COURS — NON FINALISÉ**.
+
+
+## Complément de contrôle PR #3 — revue formelle et événement CI — 2026-12-14 03:18 America/Toronto
+
+- API GitHub PR #3 : ouverte, brouillon, non fusionnée; head `ede3b12636214cf2392de6add311e10bc13321aa`; 766 fichiers, 72 487 ajouts, 68 suppressions; comparaison `main...feat/clone-pppmtl` divergée (98 commits ahead / 19 behind, merge-base `663624a702378cabce588712f187544ee8a40141`). La valeur API courante `mergeable` a été retournée `null` sur une relecture; ne pas l'interpréter comme autorisation de merge.
+- API des revues : `reviews=[]` (aucune review formelle APPROVE/CHANGES_REQUESTED/COMMENT) et `review_threads=[]` (aucun fil de review inline). Le flux de conversation comporte des notes historiques, mais celles-ci ne remplacent pas une approbation de code.
+- Runs filtrés sur le SHA exact `ede3b12636214cf2392de6add311e10bc13321aa` : événement `pull_request` = aucune exécution; événement `push` = run #49231810277, conclusion `success`. Le run vert est une validation sur push et ne doit pas être présenté comme une validation déclenchée par PR ni comme une revue propriétaire.
+- Action nécessaire : demander au mainteneur/reviewer mandaté de lire intégralement les 766 fichiers et de laisser une approbation formelle après arbitrage des divergences et du menu; ne pas passer la PR en Ready, fusionner ou déployer à partir de la CI push seulement.
+- Pas de commentaire, review, demande de reviewer, approbation, changement de statut ou fusion ajoutés par cette reprise. Aucun email, achat, commande, paiement, secret ou changement de production.
+
+
+## Reprise successor slot 15/15 — contrôles indépendants 7 à 11 — 2026-12-14
+
+Claim / périmètre : Nutrition Shake est revendiqué comme seul projet de cette reprise, successeur du fil « Reprendre Nutrition Shake », slot 15/15. Aucun fil parallèle n'a été créé. Opérateur déclaré : Taktak sous l'autorité permanente de Matt. Cette annexe est une attestation textuelle, pas une signature numérique GitHub ni une approbation métier de Matt.
+
+### Cycles 7–8 — GitHub, PR, queue et CI par SHA
+- Dépôt public takatakca/NUTRISHAKE.CA, non archivé, main par défaut. Avant la présente annexe, main = ff5eb0c8d5367ce047dfc708648bcaaa66269ad2; feat/clone-pppmtl = ede3b12636214cf2392de6add311e10bc13321aa; feat/site-v1 = 1f8b0a71829f2c6f77b81f2c17083aa976c9b484.
+- PR #3 reste open, draft=true, merged=false, mergeable=false; head exact ede3b12636214cf2392de6add311e10bc13321aa; 98 commits, 766 fichiers, 72 487 ajouts / 68 suppressions. Compare main...feat/clone-pppmtl = diverged, 98 ahead / 28 behind, merge-base 663624a702378cabce588712f187544ee8a40141. Le compare endpoint ne fournit que jusqu'à 300 fichiers; le nombre total de 766 provient de la fiche PR. Aucun merge, rebase, force-push ou mise à jour de la branche PR.
+- API des reviews : zéro review formelle; API des commentaires de revue inline : zéro. Les 10 commentaires conversationnels de l'issue/PR ne constituent pas une approbation de code. PR #2 fusionnée le 2026-12-06. Issues énumérées par l'API : #1 fermée « Not planned », #2 PR fusionnée, #3 PR ouverte; aucun autre ticket autonome ouvert n'a été trouvé.
+- CI du SHA main ff5eb0c8d5367ce047dfc708648bcaaa66269ad2 : Finalisation CI #87 / run 49244241926, push, completed/success; job build et toutes les étapes finies en success : build, tests, vérifications de syntaxe, smoke HTTP isolé sans identifiants LIVE, PostgreSQL/TLS jetable et navigateur.
+- CI du SHA PR ede3b12636214cf2392de6add311e10bc13321aa : Nutrition Shake CI #152 / run 49231810277, push, completed/success; les deux jobs terminés en success : typecheck/lint/tests/build Nitro et PostgreSQL schema/tenant isolation avec rôle limité, commandes Clover/courier-dispatch sur base jetable. Recherche du même SHA avec event=pull_request : aucun run. Combined status GitHub pour les deux SHA : tableau vide; la preuve est le détail des Actions runs/jobs, pas un status combiné.
+- Ces tests sont exclusivement des ressources de test isolées. Ils ne valident ni Coolify, ni la base LIVE, ni Clover marchand, ni une commande réelle, ni le SHA réellement servi.
+
+### Cycle 9 — surfaces publiques et destinations
+- Snapshot public du 2026-12-14 : https://nutrishake.ca/ accessible et porte 193 articles / 17 catégories. Le lien Commander ouvre https://nutrishake.ca/order; le panier reste vide. Produits/raccourcis visibles : combos de poulet, pizzas, sous-marins, poutines, shawarma/taouk, quesadillas, tacos, etc., alors que le texte de marque décrit salades protéinées, options végétariennes et breuvages. Écart client de marque/catalogue confirmé; cause racine non prouvée.
+- Uber Eats NDG consulté depuis le lien public : 6280 Avenue Somerled, code postal H4B 2V5 et heures 16 h 30–03 h 15; site/registre projet : H3X 2B6 et 11 h–23 h. DoorDash NDG store 27510307 affiche « Marque virtuelle », 2,9/5 (10+) et des plages visibles différentes. Données publiques côté client seulement; aucune console marchand n'a été ouverte.
+- Direct reader open de /healthz, /api/public/clover-menu, /sitemap.xml et /robots.txt ne donne pas de réponse exploitable. Aucun code HTTP, payload ou SHA de production ne peut être inféré. Aucun HTTP 503 Coolify n'a été observé. Le code candidat de clover-menu retourne la chaîne de réponse « Live Clover menu unavailable » avec HTTP 503 si fetchLiveInventory() ne retourne pas d'inventaire; cela décrit le code, pas une réponse LIVE reçue.
+
+### Cycle 10 — contrôle source security / SEO / accessibilité / performance
+- Main static builder scripts/build-site.mjs SHA 86fdb647ea3e520d98cf3f2d55e2384653bd8332 : échappement HTML des valeurs dynamiques; canonical, meta description, robots, Open Graph title/description/type, JSON-LD Restaurant, génération robots.txt et sitemap.xml. Le template Open Graph inspecté ne fournit pas og:image. Les routes robots/sitemap n'ont pas été validées via le lecteur public.
+- Accessibilité source : html lang=fr-CA, lien « Aller au contenu », nav aria-label, main tabindex=-1, labels de formulaires/champs, focus-visible, rôles status et états aria pour les contrôles observés. Pas de scan WCAG/axe ni test au lecteur d'écran.
+- Server statique main server/index.mjs SHA 6f85c934667166c644de34d16db8ea6599e8b4b7 : X-Content-Type-Options nosniff, Referrer-Policy no-referrer, X-Frame-Options DENY; méthodes GET/HEAD seulement, garde-fou chemin hors racine et délai requestTimeout 15 s. Aucun CSP/HSTS n'apparaît dans ce fichier précis; les éventuelles couches edge/proxy et en-têtes LIVE ne sont pas vérifiés.
+- Candidat PR : healthz.ts renvoie status/service/commit selon SHA de build ou SOURCE_COMMIT valide; commentaire source précise qu'un 200 prouve la disponibilité du handler, pas Clover. public/clover-menu.ts n'expose que données de menu publiques; réponse 503 prévue si inventaire absent. locations.ts conserve Saint-Léonard menuScope not-published et ordering.direct=false; menu.ts fixe locationIds=[NDG], n'affiche pas de prix ni de modificateurs empruntés à Saint-Léonard. integration-locations.ts laisse les providerLocationId, foodhub refs et cloverMerchantId à null tant que non vérifiés.
+- Performance : builder statique, CSS inline et scripts différés; aucune mesure Lighthouse, Core Web Vitals, taille réseau ou TTFB n'a été faite. Aucune conclusion métrique de performance/uptime ne peut être émise.
+- Points de traçabilité à revoir, sans patch : locations.ts du candidat lit adresse/téléphone/heures Google NDG depuis pppBusiness; le candidat garde des identifiants de build/config et noms PPP hérités dans certains fichiers, dont __PPP_BUILD_COMMIT__ et variables PPP_* dans .env.example. Seuls des noms de variables d'exemple ont été lus, jamais de valeurs secrètes.
+
+### Cycle 11 — réconciliation documentaire et portée métier
+- Catalogue main data/catalogue.json SHA 6c64e287182c6b388d5706122dd497c52cac2b9b : 198 items / 19 catégories. Candidat PR : 10 IDs Clover de marque dans src/config/brands.ts. Public : 193 / 17. Ces trois ensembles restent non alignés et doivent être arbitrés par Matt et vérifiés ensuite dans Clover.
+- Lieux : README et data/company.json de main listent NDG, Saint-Léonard et Hochelaga; le public observé liste NDG et Saint-Léonard; le candidat PR configure deux cuisines; issue #1 mentionne pour Hochelaga le code postal H1W 3E4 alors que les sources main README/data/company indiquent H1W 2E6. Décision d'inclusion et adresse exacte de Hochelaga non présumées.
+- Documentation technique : README décrit le site statique comme « aucune dépendance », tandis que package.json main déclare pg et nodemailer. Corriger la documentation après vérification du rôle réel de ces dépendances.
+- Scope clarification : projet documenté comme restaurant/menu; aucune étiquette nutritionnelle de produit retail, formule fabricant, portion, ingrédients complets ou allergènes certifiés n'est fournie. Ne pas créer de fiche nutritionnelle retail à partir du nom.
+- Connecteur Drive re-vérifié par Plugin Management : plugin Google Drive = status=DISABLED_BY_ADMIN, installation_policy=NOT_AVAILABLE, installed=false. Aucun outil Drive utilisable n'est exposé. Recherche Library « Nutrition Shake » et recherche projet détaillée : zéro résultat. Aucune lecture, écriture, signature ou synchronisation Google Drive.
+- Autorité/prochaines actions : Matt décide catalogue/SKU/catégories/prix/options, plats hors marque, nombre/adresses/heures des cuisines, allégations/recettes/portions/ingrédients/allergènes/photos/texte juridique. Administrateur organisation doit rendre Drive disponible; propriétaire doit autoriser le dossier. Opérateur Coolify doit fournir preuve strictement lecture seule et expurgée (ressource, service, branche, SHA servi, état/horodatage, logs, TLS/DNS, réponses HTTP des deux routes). Opérateur marchand autorisé vérifie Clover NDG et destinations marchandes après décision. Relecteur Git doit parcourir la totalité des 766 fichiers et donner une review formelle; garder PR #3 brouillon/non fusionnée jusque-là.
+- Non-actions de cette reprise : aucun email ou brouillon; aucun achat, abonnement, panier, checkout, commande ou paiement; aucun secret lu; aucune action Coolify, DB LIVE, DNS, marketplace, deploy, restart, suppression, merge, rebase ou force-push. Aucun test de production.
+
+### Continuité des cycles et statut
+- Le handoff précédent contient explicitement des entrées nommées Cycles 1, 3, 4, 5 et 6; aucun titre distinct « Cycle 2 » n'a été retrouvé et aucun cycle manquant n'est inventé. Les cinq contrôles nouveaux 7 à 11 s'ajoutent à ces cinq cycles documentés : au moins dix cycles indépendants sont donc explicitement traçables (1 et 3–11).
+- Statut : EN COURS — NON FINALISÉ — PAS DE CERTIFICATION 100 % LIVE. Ces observations ne prennent pas la place de Matt, de l'administrateur Drive, de l'opérateur Coolify, du marchand ou du relecteur Git.
+- Attestation textuelle : Taktak, opérateur de reprise sous l'autorité permanente de Matt. La signature n'est pas cryptographique; les commits de notes ne sont pas présentés comme GitHub Verified.
+
+
+## Addendum de continuité — reprise Nutrition Shake, seconde passe — 14 décembre 2026
+
+Le claim existant « successeur — slot 15/15 » est prolongé sans création d'un claim parallèle. Les quinze contrôles complémentaires sont détaillés dans docs/REPRISE-2026-12-14.md (cycles 12–26), suivis du blocage Drive et de la seconde vérification.
+
+### Faits revalidés
+- Refs GitHub : main 0bede7daed33a17e881383e26c879c874886dcc5; feat/clone-pppmtl ede3b12636214cf2392de6add311e10bc13321aa.
+- PR #3 : open/draft/not merged/mergeable=false; 766 fichiers; compare diverged, 98 ahead / 30 behind, merge-base 663624a702378cabce588712f187544ee8a40141; 0 reviews formelles et 0 commentaires inline de revue.
+- CI exacte : main run #89 / 49301761803 success; PR-head push run #152 / 49231810277 success; aucun run pull_request séparé retourné pour le SHA PR; ces jobs sont isolés, pas LIVE.
+- Public aujourd'hui : nutrishake.ca et /order présentent 193 / 17; la page affiche poulet frit, pizza, sous-marins, poutines, shawarma/taouk, quesadillas et « Appeler BMBD », alors que le descriptif de marque parle de salades protéinées, végétarien et breuvages. Panier 0 / 0,00 $; aucune commande.
+- Référentiels concurrents : main catalogue 198 / 19; PR dix IDs Clover; main trois emplacements vs deux présentés/configurés sur le site/PR. Adresse Hochelaga H1W 3E4 dans issue #1 vs H1W 2E6 dans README/data main.
+- Canaux publics NDG : Uber Eats publie H4B 2V5 et 16 h 30–03 h 15; la page DoorDash 27510307 affiche 2,9/5 (10+), « Marque virtuelle » et 00 h 00–02 h 35 / 11 h 00–23 h 05. Pages côté client seulement; aucun contrôle marchand.
+- README dit « aucune dépendance » alors que package.json déclare pg et nodemailer. Le builder contient canonical/meta/robots/OpenGraph/JSON-LD et sitemap/robots; pas d'og:image observé. Le serveur statique ajoute nosniff/no-referrer/X-Frame-Options, GET/HEAD, garde path-traversal et timeout 15s; CSP/HSTS non observés dans ce fichier.
+- /healthz, /api/public/clover-menu, /robots.txt, /sitemap.xml n'ont pas donné de réponse exploitable au lecteur web. Aucun HTTP 404 ou 503 n'est inféré. La chaîne de code « Live Clover menu unavailable » n'est qu'un corps de réponse 503 conditionnel, non reçu en LIVE.
+- Google Drive reste exactement DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false; recherches Library zéro résultat; aucune lecture, écriture, relecture ou synchronisation Drive.
+- Coolify : aucun accès, SHA servi, log runtime, DB LIVE, backup/restore ou rollback obtenu; aucun connecteur Coolify dédié disponible dans la recherche effectuée. Aucun 503 Coolify/limite temporaire rencontré à citer.
+- Aucun mail/draft, achat, commande/paiement, secret, changement Coolify/DB/DNS/marketplace, merge ou déploiement.
+
+### Décisions / actions bloquantes
+1. Matt approuve le menu/SKU/prix/options, les cuisines, adresses/heures, produits/allergènes/recettes/photos/légal.
+2. Admin rend Drive disponible; propriétaire autorise le dossier; ensuite seulement lecture/sync/contrôle de retour.
+3. Opérateur Coolify fournit un export strictement lecture seule, expurgé, avec SHA réellement servi et réponses HTTP runtime.
+4. Opérateur DB vérifie rôle/migrations/backup/rollback sans changer la production.
+5. Opérateur marchand vérifie Clover et les canaux après décision Matt.
+6. Relecteur Git examine 766 fichiers et réconcilie 98/30; PR reste draft/open.
+7. Aucune publication avant revalidation et autorisation explicite.
+
+**EN COURS — NON FINALISÉ — aucune preuve 100 % LIVE.**
