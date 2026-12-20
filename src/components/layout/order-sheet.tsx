@@ -3,8 +3,9 @@ import { ArrowUpRight, Bike, MapPin, Phone, ShoppingBag, Sparkles, X } from "luc
 import { useNavigate } from "@tanstack/react-router";
 import { DeliveryAddressSheet } from "@/components/order/delivery-address-sheet";
 import { canOrder } from "@/config/locations";
-import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { orderChannels } from "@/lib/channels";
+import { menuRepository } from "@/lib/menu-repository";
 import { useBrand, useOrderingChannels } from "@/context/brand";
 import { brandPhone } from "@/config/brands";
 import { trackExternalOrder } from "@/lib/analytics";
@@ -15,14 +16,13 @@ import { startOrder } from "@/lib/order";
  * marketplace, with phone ordering kept as a first-class fallback.
  */
 export function OrderSheet() {
-  const { orderSheetOpen, closeOrderSheet, mode, setMode, openLocationSheet, locationId, t, lang } =
-    usePPP();
+  const { orderSheetOpen, closeOrderSheet, mode, setMode, openLocationSheet, t, lang } = usePPP();
   const brand = useBrand();
   // Nutrition Shake's own store links on nutrishake.ca; the brand's live store pages on a franchise domain.
   const store = useSelectedRestaurantLocation();
   const { setSelectedLocationId } = usePPP();
   const orderingChannels = useOrderingChannels(lang, store.slug);
-  const location = useSelectedLocation();
+  const location = menuRepository.getLocation(store.id);
   const navigate = useNavigate();
   const [addressOpen, setAddressOpen] = useState(false);
   const [address, setAddress] = useState<string | null>(null);
@@ -37,7 +37,7 @@ export function OrderSheet() {
   const beginDirect = () => {
     if (!canOrder(store)) return;
     setSelectedLocationId(store.id);
-    const result = startOrder({ locationId, mode, channel: "direct" });
+    const result = startOrder({ locationId: store.id, mode, channel: "direct" });
     if (result.status === "needs-location") {
       closeOrderSheet();
       openLocationSheet();
