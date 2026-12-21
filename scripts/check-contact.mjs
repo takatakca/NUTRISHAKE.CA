@@ -200,7 +200,10 @@ try {
     ]) {
       await page.evaluate((id) => {
         const saved = JSON.parse(localStorage.getItem("ppp.session.v1"));
-        localStorage.setItem("ppp.session.v1", JSON.stringify({ ...saved, selectedLocationId: id }));
+        localStorage.setItem(
+          "ppp.session.v1",
+          JSON.stringify({ ...saved, selectedLocationId: id }),
+        );
       }, locationId);
       for (const route of ["/order", "/checkout"]) {
         await page.goto(origin + route);
