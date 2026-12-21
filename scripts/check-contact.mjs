@@ -166,9 +166,9 @@ try {
     console.log("Verified saved storefront and local contact selection at width " + viewport.width);
 
     if (viewport.width === 390) {
-      for (const [slug, address, canOrderDirect] of [
-        ["ndg", "6280", true],
-        ["saint-leonard", "5839", false],
+      for (const [slug, address] of [
+        ["ndg", "6280"],
+        ["saint-leonard", "5839"],
       ]) {
         const path = "/locations/" + slug;
         await page.goto(origin + path);
@@ -180,8 +180,9 @@ try {
         assert.ok((await options.innerText()).includes(address));
         assert.equal(
           await options.getByRole("button", { name: /Order direct with Nutrition Shake/ }).count(),
-          Number(canOrderDirect),
+          0,
         );
+        assert.equal(await options.locator('a[href*="ubereats.com"]').count(), 1);
         assert.equal(
           await page.evaluate(
             () => JSON.parse(localStorage.getItem("ppp.session.v1")).selectedLocationId,
@@ -193,24 +194,32 @@ try {
       }
       console.log("Verified mobile order options for both storefronts without changing selection");
     }
-    for (const route of ["/order", "/checkout"]) {
-      await page.goto(origin + route);
-      await page.locator("main[data-direct-unavailable]").waitFor();
-      await page.waitForFunction(() => document.documentElement.lang === "es");
-      assert.ok(await page.locator('main a[href="/locations/saint-leonard"]').count());
-      assert.ok((await page.locator("main").innerText()).includes("5839"));
+    for (const [locationId, slug, address] of [
+      ["loc-saint-leonard", "saint-leonard", "5839"],
+      ["loc-ndg-somerled", "ndg", "6280"],
+    ]) {
+      await page.evaluate((id) => {
+        const saved = JSON.parse(localStorage.getItem("ppp.session.v1"));
+        localStorage.setItem("ppp.session.v1", JSON.stringify({ ...saved, selectedLocationId: id }));
+      }, locationId);
+      for (const route of ["/order", "/checkout"]) {
+        await page.goto(origin + route);
+        const unavailable = page.locator("main[data-direct-unavailable]");
+        await unavailable.waitFor();
+        await page.waitForFunction(() => document.documentElement.lang === "es");
+        await unavailable.locator('a[href="/locations/' + slug + '"]').waitFor();
+        assert.ok((await unavailable.innerText()).includes(address));
+        assert.equal(await unavailable.getByRole("button").count(), 0);
+        assert.equal(
+          await page.evaluate(
+            () => JSON.parse(localStorage.getItem("ppp.session.v1")).selectedLocationId,
+          ),
+          locationId,
+        );
+      }
     }
-    await page.goto(origin + "/order");
-    await page.locator("main[data-direct-unavailable] button").click();
-    await page.locator("main[data-direct-unavailable]").waitFor({ state: "detached" });
-    assert.equal(
-      await page.evaluate(
-        () => JSON.parse(localStorage.getItem("ppp.session.v1")).selectedLocationId,
-      ),
-      "loc-ndg-somerled",
-    );
     console.log(
-      "Verified keyboard access, draft forms, storefront links and explicit kitchen change at width " +
+      "Verified keyboard access, draft forms, storefront links and disabled checkout at width " +
         viewport.width,
     );
     await context.close();
