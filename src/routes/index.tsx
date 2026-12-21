@@ -12,6 +12,7 @@ import { CartPanel } from "@/components/order/cart-panel";
 import { Rewards } from "@/components/home/rewards";
 import { DealBanner } from "@/components/marketing/deal-banner";
 import { StickyOrderCTA } from "@/components/layout/sticky-order-cta";
+import { directOrderingAvailable } from "@/config/locations";
 import { AccountModule } from "@/components/home/account-module";
 import { AppPreview } from "@/components/home/app-preview";
 import { GiftCardBlock } from "@/components/home/gift-card-block";
@@ -96,7 +97,7 @@ function PPPIndex() {
       </main>
       <PPPFooter />
       <MobileOrderBar />
-      <StickyOrderCTA />
+      {directOrderingAvailable && <StickyOrderCTA />}
       <SearchOverlay />
       <LocationSheet />
       <OrderSheet />

@@ -143,7 +143,7 @@ export const restaurantLocations: RestaurantLocation[] = [
       x: brandSocial.x,
     },
     ordering: {
-      direct: true,
+      direct: false,
       uberEats: externalPresence.ordering.uberEats,
       doorDash: externalPresence.ordering.doorDash,
       skip: externalPresence.ordering.skip,
@@ -250,6 +250,8 @@ export function locationById(id: string) {
 export function canOrder(loc: RestaurantLocation) {
   return loc.lifecycleStatus === "open" && loc.ordering.direct;
 }
+
+export const directOrderingAvailable = openLocations.some(canOrder);
 
 export function locationSocial(loc: RestaurantLocation) {
   return {

@@ -68,6 +68,20 @@ console.log(
     " customer routes.",
 );
 
+for (const path of ["/order", "/checkout"]) {
+  const html = await (await read(path)).text();
+  assert.match(html, /data-direct-unavailable="true"/, path);
+  assert.doesNotMatch(html, /Choose NDG|Choisir NDG|Elegir NDG/, path);
+  assert.match(html, /href="\/locations\/ndg"/, path);
+}
+
+const mobileCatalogue = await (await read("/api/mobile/v1/catalog")).json();
+assert.ok(mobileCatalogue.items.length > 0, "mobile browse catalogue remains available");
+for (const flag of ["onlineOrdering", "card", "interac"]) {
+  assert.equal(mobileCatalogue.checkout[flag], false, flag);
+}
+console.log("Verified read-only order pages and mobile checkout flags.");
+
 const privacyHtml = await (await read("/privacy.html")).text();
 const dataRequestsHtml = await (await read("/data-deletion.html")).text();
 assert.match(privacyHtml, /Nutrition Shake/);

@@ -3,6 +3,7 @@
  * See src/lib/mobile/mobile-api.server.ts and mobile/README.md.
  */
 import { createFileRoute } from "@tanstack/react-router";
+import { directOrderingAvailable } from "@/config/locations";
 
 export const Route = createFileRoute("/api/mobile/v1/catalog")({
   server: {
@@ -15,8 +16,11 @@ export const Route = createFileRoute("/api/mobile/v1/catalog")({
           await import("@/lib/integration/providers/clover/config.server");
         const { NDG_LOCATION_ID } = await import("@/config/locations");
         const body = mobileCatalog(requestOrigin(request), {
-          onlineOrdering: orderAccessConfigured() && cloverCheckoutConfigured(NDG_LOCATION_ID),
-          interac: interacRequestsEnabled(),
+          onlineOrdering:
+            directOrderingAvailable &&
+            orderAccessConfigured() &&
+            cloverCheckoutConfigured(NDG_LOCATION_ID),
+          interac: directOrderingAvailable && interacRequestsEnabled(),
         });
         return new Response(JSON.stringify(body), {
           headers: {

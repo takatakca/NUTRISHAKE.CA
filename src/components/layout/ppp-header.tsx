@@ -4,6 +4,7 @@ import { ChevronDown, MapPin, Menu, Mic, Search, User, X } from "lucide-react";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { useBrand, useOrderingChannels } from "@/context/brand";
 import { KITCHENS } from "@/config/brands";
+import { directOrderingAvailable } from "@/config/locations";
 import { trackExternalOrder, trackSocialLink } from "@/lib/analytics";
 import { pppSocials } from "@/components/home/follow-ppp";
 import { PPPLogo } from "@/components/brand/ppp-logo";
@@ -216,13 +217,15 @@ export function PPPHeader() {
             {tr("navigation.orderNow")}
           </button>
           <div className="mt-4 divide-y divide-border border-y border-border">
-            <Link
-              to="/order"
-              onClick={() => setOpen(false)}
-              className="block py-3 font-display text-2xl uppercase leading-none focus-ppp"
-            >
-              {t("Order online", "Commander en ligne", "Pedir en línea")}
-            </Link>
+            {directOrderingAvailable && (
+              <Link
+                to="/order"
+                onClick={() => setOpen(false)}
+                className="block py-3 font-display text-2xl uppercase leading-none focus-ppp"
+              >
+                {t("Order online", "Commander en ligne", "Pedir en línea")}
+              </Link>
+            )}
             {mobileRoutes.map((item) => (
               <Link
                 key={item.to}
