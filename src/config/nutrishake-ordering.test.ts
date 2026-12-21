@@ -17,7 +17,7 @@ vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
     const builder = {
       inputValidator: () => builder,
-      handler: (...handlers: unknown[]) => handlers.at(-1),
+      handler: (_rpc: unknown, implementation: unknown) => ({ __executeServer: implementation }),
     };
     return builder;
   },

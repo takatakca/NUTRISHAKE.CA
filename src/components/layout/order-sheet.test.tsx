@@ -6,6 +6,7 @@ import { OrderSheet } from "./order-sheet";
 const state = vi.hoisted(() => ({
   viewed: "loc-ndg-somerled",
   saved: null as string | null,
+  directFixture: false,
   buttons: [] as Array<{ children?: ReactNode; onClick?: () => void }>,
   setSelectedLocationId: vi.fn(),
   handoff: vi.fn(({ locationId }: { locationId: string | null }) => ({
@@ -67,8 +68,13 @@ vi.mock("@/context/ppp-store", async () => {
       openLocationSheet: state.openLocationSheet,
     }),
     useSelectedLocation: () => menuRepository.getLocation(state.saved),
-    useSelectedRestaurantLocation: () =>
-      restaurantLocations.find((location) => location.id === state.viewed),
+    useSelectedRestaurantLocation: () => {
+      const location = restaurantLocations.find((entry) => entry.id === state.viewed);
+      if (state.directFixture && location?.id === "loc-ndg-somerled") {
+        return { ...location, ordering: { ...location.ordering, direct: true } };
+      }
+      return location;
+    },
   };
 });
 
@@ -84,6 +90,7 @@ describe("order sheet storefront context", () => {
   beforeEach(() => {
     state.buttons.length = 0;
     state.viewed = "loc-ndg-somerled";
+    state.directFixture = false;
     vi.clearAllMocks();
   });
 
@@ -91,6 +98,7 @@ describe("order sheet storefront context", () => {
     "hands off to the viewed NDG store even with saved location %s",
     (saved) => {
       state.saved = saved;
+      state.directFixture = true;
       const { html, order } = renderSheet();
       expect(html).not.toContain("Nutrition Shake Saint-Léonard");
       expect(order?.onClick).toBeDefined();
@@ -105,6 +113,13 @@ describe("order sheet storefront context", () => {
       expect(state.openLocationSheet).not.toHaveBeenCalled();
     },
   );
+
+  it("does not advertise direct ordering with the current NDG configuration", () => {
+    state.saved = "loc-ndg-somerled";
+    const { order } = renderSheet();
+    expect(order).toBeUndefined();
+    expect(state.handoff).not.toHaveBeenCalled();
+  });
 
   it("keeps the viewed Saint-Léonard location reference-only when NDG was saved", () => {
     state.viewed = "loc-saint-leonard";

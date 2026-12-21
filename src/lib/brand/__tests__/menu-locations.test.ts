@@ -59,13 +59,13 @@ describe("Nutrition Shake multi-location menu", () => {
     expect(canOrder(restaurantLocation!)).toBe(false);
   });
 
-  it("keeps direct checkout available only for the NDG kitchen", () => {
+  it("keeps direct checkout unavailable at both kitchens pending verified checkout", () => {
     const ndg = restaurantLocations.find((item) => item.id === NDG);
     const saintLeonard = restaurantLocations.find((item) => item.id === SAINT_LEONARD);
 
     expect(ndg).toBeDefined();
     expect(saintLeonard).toBeDefined();
-    expect(canOrder(ndg!)).toBe(true);
+    expect(canOrder(ndg!)).toBe(false);
     expect(canOrder(saintLeonard!)).toBe(false);
   });
 
