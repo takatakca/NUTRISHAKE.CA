@@ -11,19 +11,30 @@
 | Heures | 11:00 – 23:00, tous les jours |
 | NDG | 6280 av. Somerled, Montréal QC H3X 2B6 |
 | Saint-Léonard | 5839 rue Jean-Talon E, Montréal QC H1S 1M4 |
-| Hochelaga | 3583 rue Sainte-Catherine E, Montréal QC H1W 2E6 |
 | Nom public | Groupe TAKATAK |
 
 > Information légale : Quadro Holdings Ltée, NEQ 1176760537.
 
 ## Développement
 
-Site statique (Node ≥ 20, aucune dépendance). PostgreSQL sur Coolify seulement pour la commande future (`db/schema.sql`).
+Copie conforme du code de pppmtl.com (TanStack Start + Nitro, Bun, Clover, PostgreSQL), avec les données de Nutrition Shake.
 
 ```
-node scripts/build-catalogue.mjs "<Catalogue produits maître v3.md>"   # regénère data/catalogue.json
-npm run build   # → dist/
-npm test
+bun install --frozen-lockfile
+bun run dev
+bun run typecheck && bun run lint && bun run test
+NITRO_PRESET=node-server bun run build
+npm start    # node .output/server/index.mjs
 ```
 
-État, blocages et questions : [docs/BLOCAGES.md](docs/BLOCAGES.md) · [docs/NOTES-2026-12-05.md](docs/NOTES-2026-12-05.md).
+Variables d'environnement : `.env.example` (noms seulement). Base PostgreSQL sur Coolify seulement.
+
+État, blocages et questions : [docs/BLOCAGES.md](docs/BLOCAGES.md) · [docs/NOTES-2026-12-06.md](docs/NOTES-2026-12-06.md).
+
+## Deux versions, deux suites de tests
+
+La racine contient l’application Nitro de la PR nº 3. Le serveur doit indiquer `service=nutrishake` et le SHA de 40 caractères dans `/healthz`. En l’absence de Git au moment du build, fournir `SOURCE_COMMIT` à la construction. Une réponse de santé ne valide pas la configuration des services marchands.
+
+La [référence statique v3](reference/static-v3/) reprend les sources, les 198 fiches, le serveur et les tests de [main à be5f84b3](https://github.com/takatakca/NUTRISHAKE.CA/tree/be5f84b3e20e1baa56550b508a5649442ff9656f). Depuis ce sous-dossier, exécuter `npm install`, `npm run build` puis `npm test`. Un workflow séparé vérifie aussi le parcours Chromium et la base jetable. Les tests de la marque comparent les liens actifs par cuisine avec ce registre.
+
+Cette référence conserve le travail antérieur pour comparaison. Son serveur de comptes, son schéma SQL et son dossier dist ne font pas partie du déploiement Nitro. Les 198 fiches ne donnent aucune autorisation de vente. Ne pas appliquer les deux schémas à une même base.

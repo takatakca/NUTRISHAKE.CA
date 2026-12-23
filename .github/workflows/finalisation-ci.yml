@@ -1,12 +1,20 @@
-name: Finalisation CI
+name: Nutrition Shake - static v3 reference (198 products)
 on:
   push:
+    branches: [main, feat/clone-pppmtl]
+    paths:
+      - 'reference/static-v3/**'
+      - '.github/workflows/finalisation-ci.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: reference/static-v3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,7 +74,7 @@ jobs:
           SMTP_FROM: ci@example.invalid
           PORT: '3100'
         run: |
-          npm install --no-save --package-lock=false playwright
+          npm install --no-save --package-lock=false playwright@1.62.1
           npx playwright install --with-deps chromium
           node server/index.mjs &
           pid=$!
