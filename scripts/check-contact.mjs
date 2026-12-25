@@ -24,11 +24,13 @@ try {
       "https://nutrishake.ca/contact",
     );
 
-    await page
-      .getByRole("button", { name: /Demander un rappel|Request a callback/i })
-      .first()
-      .click();
-    const sheet = page.getByRole("dialog");
+    // The initial SSR button is visible before React attaches the click handler.
+    // HtmlLangSync applies the fr-CA browser locale in a client-side effect.
+    await page.waitForFunction(() => document.documentElement.lang === "fr-CA");
+    const callback = /Demander un rappel|Request a callback/i;
+    await page.getByRole("main").getByRole("button", { name: callback }).click();
+    const sheet = page.getByRole("dialog", { name: callback });
+    await sheet.waitFor({ state: "visible" });
     const prepare = sheet.getByRole("button", { name: /Préparer la demande|Prepare request/i });
     await prepare.click();
     assert.equal(await page.locator("#cb-name").getAttribute("aria-invalid"), "true");
