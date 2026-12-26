@@ -139,7 +139,18 @@ jobs:
         run: |
           set -euo pipefail
           docker build -f Dockerfile.coolify --build-arg SOURCE_COMMIT="$GITHUB_SHA" -t nutrishake:check .
-          docker run --detach --name nutrition-check -p 127.0.0.1:3721:3000 nutrishake:check
-          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3721/healthz
-          docker exec nutrition-check node check-container.mjs
+          docker run --detach --name nutrition-check --health-interval=2s -p 127.0.0.1:3721:3000 nutrishake:check
+          for attempt in {1..25}; do
+            state=$(docker inspect --format '{{.State.Status}}/{{.State.Health.Status}}' nutrition-check)
+            case "$state" in
+              running/healthy) break ;;
+              running/starting) sleep 2 ;;
+              *) break ;;
+            esac
+          done
+          if [[ "$state" != running/healthy ]]; then
+            docker logs --tail 30 nutrition-check
+            echo "::error::Nutrition Shake container did not become healthy ($state)"
+            exit 1
+          fi
           node scripts/check-public-pages.mjs
