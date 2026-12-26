@@ -126,3 +126,31 @@ jobs:
         env:
           PPP_TEST_DATABASE_URL: postgres://ppp_ci_role:ppp-ci-tenant-test-password@127.0.0.1:5432/postgres
         run: bunx vitest run src/lib/orders/__tests__/durable-orders.pg.test.ts src/lib/delivery/__tests__/dispatch.pg.test.ts src/lib/payments/__tests__/interac.pg.test.ts src/lib/payments/bmo/__tests__/bmo.pg.test.ts
+
+  coolify-container:
+    name: Check the dedicated Nutrition Shake image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and check the exact revision without merchant credentials
+        run: |
+          set -euo pipefail
+          docker build -f Dockerfile.coolify --build-arg SOURCE_COMMIT="$GITHUB_SHA" -t nutrishake:check .
+          docker run --detach --name nutrition-check --health-interval=2s -p 127.0.0.1:3721:3000 nutrishake:check
+          for attempt in {1..25}; do
+            state=$(docker inspect --format '{{.State.Status}}/{{.State.Health.Status}}' nutrition-check)
+            case "$state" in
+              running/healthy) break ;;
+              running/starting) sleep 2 ;;
+              *) break ;;
+            esac
+          done
+          if [[ "$state" != running/healthy ]]; then
+            docker logs --tail 30 nutrition-check
+            echo "::error::Nutrition Shake container did not become healthy ($state)"
+            exit 1
+          fi
+          node scripts/check-public-pages.mjs
